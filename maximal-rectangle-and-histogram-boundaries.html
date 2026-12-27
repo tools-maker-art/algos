@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maximal rectangle and histogram boundaries game — Solar Foundry | DP Adventure</title>
+<meta name="description" content="Build the largest unbroken rectangular solar array. Pick adjacent columns and maximize width times their shortest height. Learn Maximal rectangle and histogram boundaries with an interactive replay and Java code.">
+<link rel="canonical" href="https://tools-maker-art.github.io/algos/maximal-rectangle-and-histogram-boundaries.html">
+<meta property="og:title" content="Maximal rectangle and histogram boundaries game — Solar Foundry">
+<meta property="og:description" content="Build the largest unbroken rectangular solar array. Pick adjacent columns and maximize width times their shortest height. Learn Maximal rectangle and histogram boundaries with an interactive replay and Java code.">
+<meta property="og:url" content="https://tools-maker-art.github.io/algos/maximal-rectangle-and-histogram-boundaries.html">
+<link rel="stylesheet" href="arcade.css">
+<script defer src="analytics.js"></script>
+</head>
+<body>
+<header><nav><a class="brand" href="index.html"><b>✦</b> DP Adventure</a><a href="dp-roadmap.html">53 lessons</a><a class="book" href="https://www.amazon.com/dp/B0FPRH8CKX?th=1" target="_blank" rel="noopener noreferrer sponsored"><img width="29" height="37" alt="" src="mandala.svg"><span>Floral Mandalas ↗</span></a></nav></header>
+<main class="play"><div class="eyebrow"><a href="index.html">Games</a> / Hard / 15 <b id="xp">0 XP</b><button id="sound" aria-label="Toggle sound">Sound off</button></div>
+<h1>Solar Foundry</h1><p class="goal">Build the largest unbroken rectangular solar array. Pick adjacent columns and maximize width times their shortest height.</p>
+<section id="game" data-id="14" aria-label="Solar Foundry interactive game">
+<div id="steps"></div><div id="field"><div id="art"></div><div id="board"></div><div id="spark"></div></div>
+<div id="nova"><b>✦ NOVA</b><div id="talk" aria-live="polite"></div><div id="moves"></div><div id="reply" role="status"></div></div>
+<div id="tools"><button id="reset">↺ Restart game</button><button id="skip">Open replay →</button></div>
+</section>
+<noscript>Enable JavaScript to play. The strategy and related lessons are available below.</noscript>
+<article><div class="cap">FIELD GUIDE</div><h2>Maximal rectangle and histogram boundaries</h2><p>For a binary grid, build running column heights row by row. A zero resets a column. Solve each histogram and keep the largest area.</p>
+<details><summary>Strategy and memory</summary><p><b>What changes?</b> Left and right edges of a contiguous interval.</p><p>Either use the whole interval at its shortest height or drop an edge and try again. Compare all three areas. One column has area equal to its height.</p><p>Interval DP is useful for learning. A monotonic stack finds each limiting bar’s boundaries in linear time.</p></details>
+<details id="java"><summary>Java walkthrough</summary><p id="complexity"></p><pre id="code"></pre><div id="walk"></div></details>
+<h3>Practice the variations</h3><div class="links"><a href="levels/level-50-largest-rect-histogram.html">50 · 📊 Tallest Rectangle ↗</a><a href="levels/level-51-maximum-rectangle.html">51 · 🟦 Biggest White Square ↗</a></div></article>
+<div class="end"><a href="word-break-and-partition-dp.html">← Rune Vault</a><a href="index.html">All games →</a></div></main>
+<script type="application/json" id="config">{"name":"Solar Foundry","topic":"Maximal rectangle and histogram boundaries","icon":"☀️","ids":[50,51],"goal":"Build the largest unbroken rectangular solar array. Pick adjacent columns and maximize width times their shortest height.","state":"Left and right edges of a contiguous interval","rule":"Either use the whole interval at its shortest height or drop an edge and try again. Compare all three areas.","base":"One column has area equal to its height.","space":"Interval DP is useful for learning. A monotonic stack finds each limiting bar’s boundaries in linear time.","transfer":"For a binary grid, build running column heights row by row. A zero resets a column. Solve each histogram and keep the largest area.","i":14,"file":"maximal-rectangle-and-histogram-boundaries.html","tier":"Hard"}</script><script defer src="missions.js"></script><script defer src="java.js"></script><footer><a href="index.html">All games</a> · <a href="dp-roadmap.html">Original roadmap</a> · Progress stays in this browser. Google Analytics measures visits and game milestones.</footer><script defer src="arcade.js"></script></body></html>
