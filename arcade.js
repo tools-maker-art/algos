@@ -107,7 +107,100 @@ function arcade(){
     <path fill="#152b47" d="M0 311Q160 267 328 314T800 298V360H0Z"/>
     <path class="meteor" d="M0 0l54 -27" stroke="#fff3ac" stroke-width="2"/></svg>`
   }
+  function briefing(){
+    // Give the objective before the controls. The win condition follows the active board.
+    const boss=model.hard;
+    const goals=[
+      'Four astronauts need a ride home. Fill every ship exactly. '+(boss?'Choose 1, 2 or 3 passengers.':'Solo takes 1 and Twin takes 2.')+' Find every launch order.',
+      `Lava is rising. Get the frog from rock 1 to the last rock. Move forward up to ${boss?3:2} rocks. Pay the difference in height on each leap.`,
+      'Gather the most fruit. Picking a tree blocks the next tree. Passing leaves it available.'+(boss?' The first and last trees also touch.':''),
+      'Deliver the pearl from the glowing square to the flag. Move right or down. Coral blocks the way. Find every safe path.',
+      'Deliver supplies with the least fuel. Pay the number on each tile, including the start and finish. '+(boss?'Go down or down-right to any bottom tile.':'Go right or down to the bottom-right corner.'),
+      'Fill a 5 kg cargo hold with the most stars. Each crate shows weight and stars. '+(boss?'You may load the same type again. Skipping retires it.':'Load or skip each crate once. You may leave space unused.'),
+      boss?'Make exactly 6 units of charge in every combination. Use the current size or move to a larger one forever. Order does not count.':'Charge the reactor to exactly 6 units. Take crystals of size 1, 3 or 4 as often as you like. Use as few crystals as possible.',
+      boss?'Find every way to spell ABA using letters from ABBA, in order. Choosing a different B counts as a new spelling.':'Two radios picked up the same signal with extra letters. Match as many letters as possible in order. Skipping a letter loses it forever.',
+      'Catch balloons from left to right. '+(boss?'Each new number must divide evenly by the last number you caught.':'Each number must be higher than the last one you caught.')+' Catch as many as you can.',
+      'Earn credits by buying low and selling high. Each bar gives one day’s price. Hold one cell at a time and sell at most twice. '+(boss?'Pay 1 per sale and sit out the following day.':'You may wait without paying.'),
+      '',
+      'Bring two rovers to the bottom with the most minerals. Each arrow moves one rover down a row. If both land together, collect that tile only once.',
+      boss?'Cut the stick at every interior mark. Each cut costs the length of the piece you cut. Minimize the total.':'Assemble a chain of lenses for the least work. Choose the last join first. Then build the two smaller groups separately. Each button shows the cost of that join.',
+      boss?'Split a message into pieces that read the same forwards and backwards. Use the fewest cuts.':'Read the whole message using only the words shown. Choose a word at the beginning, then read what remains. Find every different split.',
+      'Cover the largest rectangle with solar panels. Use adjoining columns. The shortest column sets the height. Build now or trim an edge and try again.'
+    ];
+    const units=['orders','energy','fruit','paths','fuel','stars','crystals','matches','balloons','credits','battery','minerals','work','readings','panels'];
+    const unit=boss?({6:'combinations',7:'spellings',12:'cut cost',13:'cuts'}[id]||units[id]):units[id];
+    if(id===10){
+      const [a,b]=model.words;
+      goals[id]=`A transmission arrived as ${a}. Change it to ${b}, working left to right. Keep matching letters for free. Replace, insert or delete a letter for 1 battery unit.`;
+    }
+    const amount=graph.root.value;
+    const win=id===13&&boss?'Finish with one cut':count()?`Find all ${amount} ${unit}`:id===10?`Repair with ${amount} edit${amount===1?'':'s'}`:
+      model.goal==='min'?`Use ${amount} ${unit}`:`Collect ${amount} ${unit}`;
+    return {unit,goal:goals[id],win}
+  }
+  function message(n){
+    const [a,b]=model.words,[i,j]=n.a;
+    return b.slice(0,j)+a.slice(i)
+  }
+  function cipherView(n){
+    const j=n.a[1];
+    function row(label,s){
+      const cells=[...s].map((letter,i)=>`<span class="tile ${i<j?'fixed':i===j?'lit':''}">${letter}</span>`);
+      if(j===s.length)cells.push('<span class="tile lit">·</span>');
+      return `<div class="word"><b>${label}</b><div>${cells.join('')}</div></div>`
+    }
+    return `<div class="message">${row('Your message',message(n))}${row('Target',model.words[1])}</div><div class="legend">✓ Confirmed &nbsp; · &nbsp; Glow = next letter</div>`
+  }
+  function prompt(n){
+    const [i,j,k]=n.a,hard=model.hard;
+    if(id===10){
+      const [a,b]=model.words;
+      if(!a[i])return `Your message ends here. Add ${b[j]} to continue.`;
+      if(!b[j])return `The target ends here. Delete the extra ${a[i]}.`;
+      return a[i]===b[j]?`Both letters are ${a[i]}. Which move keeps them together without spending battery?`:
+        `You have ${a[i]} but need ${b[j]}. Replace changes ${a[i]}. Insert puts ${b[j]} before it. Delete removes ${a[i]} and exposes the next letter.`;
+    }
+    const b=model.layout(...n.a);
+    switch(id){
+      case 0:return `${i} still waiting. ${i===1?'Only a Solo fits.':'Which ship should leave next?'} A different order counts as another plan.`;
+      case 1:return `You’re on rock ${i+1}, height ${b.values[i]}. Which rock should you land on? Buttons show the energy for this leap.`;
+      case 2:return `Tree ${i+1} bears ${b.values[i]}. Pick it and miss the next tree, or pass?${j?' The last tree is locked.':''}`;
+      case 3:return `You’re at ${n.name}. Which direction can you take without hitting coral?`;
+      case 4:return `Leaving this tile costs ${b.values[i*b.cols+j]} fuel. Look ahead before choosing a direction. The last tile is charged automatically.`;
+      case 5:return `${j} kg free. The glowing crate is ${b.values[i]}. ${n.edges.length===1?'It is too heavy. Skip it.':'Is it worth the space?'}`;
+      case 6:return hard?`${j} charge needed. Take a size ${b.values[i]} crystal or retire that size?`:`You need ${i} more. A large crystal can leave an awkward gap.`;
+      case 7:return `Compare ${model.words[0][i]} above with ${model.words[1][j]} below. ${hard?'Use or skip the top letter.':model.words[0][i]===model.words[1][j]?'Match to score 1, or skip a letter.':'Skip one letter to try to line up a match.'}`;
+      case 8:return `Balloon ${i+1} has value ${b.values[i]}. ${j<0?'You can start here or pass.':`Your last catch was ${b.values[j]}. ${n.edges.length===1?'This one cannot follow it. Pass.':'Catch it or wait?'}`}`;
+      case 9:return `Day ${i+1}. Price ${b.values[i]}. ${j?'You own one cell. Sell or wait?':n.edges.length===1?'Last day. Wait to close the market.':'Buy or wait?'} ${k} sales left.`;
+      case 11:return `A is in column ${j+1}, B in ${k+1}. Pick a pair of arrows, A first. The numbers are their landing columns. The final row pays automatically.`;
+      case 12:return (hard?'Choose the first cut on the highlighted piece.':'Choose where the highlighted chain splits. Join cost = left height × shared size × right width.')+(stack.length>1?` ${stack.length-1} other group(s) waiting.`:'');
+      case 13:return `Unread message: ${n.name}. ${hard?'Choose a piece that reads both ways. The last piece costs no cut.':'Which word should come first?'}`;
+      case 14:return `Keep ${n.name} or remove one edge? ${b.legend}. Multiply them to see how many panels fit. A single column builds automatically.`;
+    }
+  }
+  function actionLabel(e){
+    if(id===10)return `${e.label} · ${e.cost?'−1 battery':'Free'}`;
+    if(id===3)return e.label.replace('East','Right').replace('South','Down');
+    return e.label
+  }
+  function previews(n){
+    const examples=n.edges.map((e,i)=>{
+      const next=e.kids[0];
+      let outcome=e.kids.map(k=>k.name).join(' and ');
+      if(id===10)outcome=message(next)||'(empty)';
+      else if(id===12)outcome=e.kids.map(k=>k.name).join(' + ');
+      else if(!next.edges.length)outcome=count()?(next.value?'Complete plan':'Dead end'):
+        `Finish this part · ${e.cost+next.value} ${briefing().unit}`;
+      else if(id===0)outcome=`${next.a[0]} still waiting`;
+      else if(id===6&&!model.hard)outcome=`${next.a[0]} charge still needed`;
+      return `<div style="--delay:${i*.08}s"><b>${actionLabel(e)}</b><span>→ ${outcome}</span></div>`
+    });
+    return `<details class="preview"><summary>What does each move do?</summary><small>Preview only. No move is spent.</small>${examples.join('')}</details>`
+  }
+  const drills=[['CAT','CUT'],['CAT','CART'],['BOAT','BAT'],['CAT','COAT'],['HORSE','ROS'],['INTENTION','EXECUTION']];
+  let drill=0;
   function visual(n){
+    if(id===10)return cipherView(n);
     const b=model.layout(...n.a),cols=b.cols||b.values.length;
     const high=Math.max(...(b.bars||[1]));
     const tiles=b.values.map((v,i)=>{
@@ -117,8 +210,12 @@ function arcade(){
     }).join('');
     return `<div class="piece">${g.icon}</div><div class="grid ${b.bars?'bars':''}" style="--cols:${cols}">${tiles}</div><div class="legend">${b.legend||n.name}</div>`
   }
-  function setup(hard){
-    stage=hard?4:0;model=mission(id,hard);graph=solve(model);found=new Set();resetRound()
+  function setup(hard,round=0){
+    drill=round;
+    stage=hard?4:0;model=mission(id,hard,id===10&&!hard?drills[round]:undefined);graph=solve(model);found=new Set();
+    const summary=document.querySelector('.goal');
+    if(summary)summary.textContent=briefing().goal;
+    resetRound()
   }
   const active=()=>stack[stack.length-1];
   function resetRound(){stack=[graph.root];history=[];score=0;play()}
@@ -171,10 +268,11 @@ function arcade(){
   function play(){
     mode='play';
     let n=active();
-    const goal=count()?`${found.size} / ${graph.root.value} plans`: `${model.goal==='min'?'Lowest':'Highest'} target ${graph.root.value} · Current ${score}`;
-    draw((model.hard?'BOSS · ':'')+goal,visual(n)+`<div class="trail">${trail()}</div>`,
-      (model.hard?model.variation:g.goal)+' '+(stack.length>1?`${stack.length-1} more groups queued. `:'')+(id===0?'Order matters. A Twin needs two passengers.':'Choose a move at '+n.name+'.'));
-    n.edges.forEach(e=>button(e.label,()=>move(e),'action'));
+    const {unit,win}=briefing();
+    const status=count()?found.size+' found':id===10?score+' battery spent':score+' '+unit+' so far';
+    const prefix=model.hard?'Boss · ':id===10?'Repair '+(drill+1)+' · ':'';
+    draw(prefix+win+' · '+status,visual(n)+'<div class="trail">'+trail()+'</div>'+previews(n),prompt(n));
+    n.edges.forEach(e=>button(actionLabel(e),()=>move(e),'action'));
     if(history.length)button('Undo',()=>{
       const past=history.slice(0,-1);stack=[graph.root];score=0;history=past;past.forEach(apply);play()
     },'muted');
@@ -194,13 +292,22 @@ function arcade(){
     mode='end';
     const k=routeKey(history),fresh=!found.has(k);
     let good=count()?score===1&&fresh:score===graph.root.value;
-    if(good){found.add(k);award(stage+'-'+(count()?k:'best'))}
+    if(good){found.add(k);award(stage+'-'+drill+'-'+(count()?k:'best'))}
     const done=count()?found.size===graph.root.value:good;
-    let message=count()?score===0?'That route got stuck. Try an earlier turn.':!fresh?'That plan is already logged. Try a different choice.':`New plan! ${graph.root.value-found.size} still hidden.`:good?'You reached the optimal score.':`You got ${score}. The target is ${graph.root.value}. Compare what each move leaves behind.`;
-    draw(done?'Mission clear':'Flight log',`<div class="piece">${done?'🏆':g.icon}</div><h2>${count()?found.size+' / '+graph.root.value+' plans':score+' points'}</h2><div class="trail">${trail()}</div>`,done?(stage===4?'You solved a changed problem. Now match the original mission to Java.':'Could you predict the answer without playing every route? Follow your first move inside the computer.'):message);
+    let message=count()?score===0?'That route got stuck. Try an earlier turn.':!fresh?'You already found that one. Try a different choice.':`New ${briefing().unit.replace(/s$/,'')}! ${graph.root.value-found.size} left to find.`:good?'You reached the optimal score.':`You finished with ${score} ${briefing().unit}. ${briefing().win} to win. Try another move.`;
+    if(id===10)message=good?'Repair complete.':"The message matches, but you used "+score+" battery units. Try to finish in "+graph.root.value+" edits.";
+    const result=id===10?model.words[0]+' → '+model.words[1]+' · '+score+' spent':count()?found.size+' / '+graph.root.value+' '+briefing().unit:score+' '+briefing().unit;
+    draw(done?'Mission clear':'Round result',`<div class="piece">${done?'🏆':g.icon}</div><h2>${result}</h2><div class="trail">${trail()}</div>`,done?(stage===4?'You solved a changed problem. Now match the original mission to Java.':'Could you predict the answer without playing every route? Follow your first move inside the computer.'):message);
     if(!done)button('Try another run',resetRound);
     else if(stage===4)button(id===0?'Final distress call →':'Unlock Java →',id===0?distress:complete);
-    else button('Replay my decisions →',rewind);
+    else {
+      if(id===10&&drill<drills.length-1){
+        const next=drills[drill+1];
+        $('talk').textContent='Message repaired for the lowest cost. Try another transmission, or replay your moves to see how the computer finds the cheapest repair.';
+        button('Next repair: '+next.join(' → '),()=>setup(false,drill+1));
+      }
+      button('Replay my decisions →',rewind);
+    }
     if(!good)button('Show a winning start',()=>hint(count()?graph.routes.find(p=>!found.has(routeKey(p))).map(e=>e.label).join(' → '):'Start with '+graph.root.edges.find(e=>e.value===graph.root.value).label+'.'),'muted')
   }
   let chain,step;
@@ -224,6 +331,7 @@ function arcade(){
     if(!e){
       let note=g.base;
       if(id===14&&n.a[2])note='You built this rectangle. Its area is width times the shortest height. The array is complete.';
+      if(id===10)note='The message now matches. No letters remain to change. How many more battery units will you spend?';
       if(id===0)note='Everyone boarded. Does an empty platform mean failure, or did we just finish one plan?';
       draw('The stopping point',pathView(),note+' What number goes back to the caller?');
       question(n.value,[0,1,n.value+1],`Here the answer is ${n.value}. `+g.base,()=>{award('base');step--;ascend()});return

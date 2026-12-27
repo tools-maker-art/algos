@@ -22,14 +22,17 @@ for(const [,index,file] of pages){
  const els={},events=[],timers=new Map();
  let get=id=>els[id]??=new Elem();
  get('config').textContent=read(g.file).match(/id="config">(.+?)<\/script>/)[1];
- const ctx={document:{querySelector:()=>null,getElementById:get,createElement:()=>new Elem(),addEventListener(){}},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},window:{dpAnalyticsLoaded:true,dataLayer:{push:e=>events.push([...e])}},setTimeout:f=>{timers.set(f,f);return f},clearTimeout:f=>timers.delete(f)};
- vm.createContext(ctx);vm.runInContext(src.replace('art();java();setup(false)','window.snap=()=>({model,stage,graph,mode,history,found,stack});art();java();setup(false)'),ctx);
+ const ctx={document:{querySelector:q=>q==='.goal'?get('goal'):null,getElementById:get,createElement:()=>new Elem(),addEventListener(){}},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},window:{dpAnalyticsLoaded:true,dataLayer:{push:e=>events.push([...e])}},setTimeout:f=>{timers.set(f,f);return f},clearTimeout:f=>timers.delete(f)};
+ vm.createContext(ctx);vm.runInContext(src.replace('art();java();setup(false)','window.snap=()=>({model,stage,graph,mode,history,found,stack,score,message});art();java();setup(false)'),ctx);
  const snap=ctx.window.snap;
  const options=()=>get('moves').children;
  const choose=b=>{assert(b,g.name+': '+get('talk').textContent);b.click();count++;for(const f of [...timers.keys()]){timers.delete(f);f()}};
  const find=re=>options().find(b=>re.test(b.textContent));
  const run=hard=>{
   let {graph,model}=snap();assert.equal(graph.root.value,scoring[g.i][+hard]);assert(graph.hits.length);
+  assert(get('goal').textContent.length>30);
+  assert.match(get('board').innerHTML,/What does each move do/);
+  assert.doesNotMatch(get('board').innerHTML,/undefined|NaN/);
   let plans=graph.routes.length?graph.routes:[null];
   for(const plan of plans){
    let i=0;
@@ -40,6 +43,26 @@ for(const [,index,file] of pages){
    assert(i<25);if(find(/Try another run/))choose(find(/Try another run/))
   }
  };
+ if(g.i===10){
+   const current=()=>snap().message(snap().stack.at(-1));
+   assert.match(get('board').innerHTML,/Your message/);
+   choose(find(/^Keep C/));assert.equal(snap().score,0);
+   choose(find(/^Insert U before A/));assert.equal(current(),'CUAT');assert.equal(snap().score,1);
+   choose(find(/^Undo/));assert.equal(current(),'CAT');assert.equal(snap().score,0);
+   choose(find(/^Delete A/));assert.equal(current(),'CT');
+   choose(find(/^Undo/));choose(find(/^Replace A/));assert.equal(current(),'CUT');
+   choose(find(/^Keep T/));
+   for(const [source,dest,cost] of [['CAT','CART',1],['BOAT','BAT',1],['CAT','COAT',1],['HORSE','ROS',3],['INTENTION','EXECUTION',5]]){
+     choose(find(/^Next repair/));
+     assert.equal(current(),source);assert.equal(snap().model.words[1],dest);
+     while(snap().mode==='play'){
+       const n=snap().stack.at(-1);
+       choose(options()[n.edges.find(e=>e.value===n.value).i])
+     }
+     assert.equal(snap().score,cost);
+   }
+   get('reset').onclick()
+ }
  run(false);choose(find(/Replay my/));
  let loops=0;
  while(snap().stage!==4&&loops++<90){
@@ -60,4 +83,3 @@ for(const [,index,file] of pages){
 }
 assert.deepEqual(allLessons.sort((a,b)=>a-b),Array.from({length:53},(_,i)=>i+1));
 console.log(count+' interactions tested')
-

@@ -112,3 +112,19 @@ nav{gap:12px;font-size:12px;min-height:60px}.brand{font-size:15px}.book span{dis
 .caption{font-size:10px}.stack>div{font-size:14px;padding:6px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition:none!important}#spark,.fly{display:none}}
+
+/* The preview is separate from the real move buttons. */
+.preview{width:min(100%,560px);padding:8px 14px;background:#071329ed;border:1px solid #38557a;border-radius:14px;font-size:14px}
+.preview summary{padding:4px}
+.preview small{color:#b9cee9}
+.preview div{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:space-between;text-align:left;padding:9px 0;border-top:1px solid #263f60;margin-top:5px}
+.preview div span{color:var(--a);overflow-wrap:anywhere;animation:arrive .3s var(--delay) both}
+.message{width:min(100%,560px);padding:14px 8px;background:#071528df;border-radius:16px}
+.word>b{display:block;color:#c8ddff;font-size:14px;margin-bottom:5px}
+.word+.word{margin-top:12px}
+.word>div{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
+.word .tile{width:clamp(23px,6vw,46px);font-size:clamp(15px,4vw,22px);min-height:40px;animation:arrive .3s both}
+.word .fixed{border-color:#59caad;color:#8bf5cc;background:#113639}
+.word .fixed:after{content:"✓";position:absolute;top:-1px;right:1px;font-size:10px}
+#game[data-id="10"] h2{overflow-wrap:anywhere}
+@media(max-width:480px){.word>div{gap:2px}.word .tile{font-size:15px;min-height:36px}.word .fixed:after{font-size:8px}}
