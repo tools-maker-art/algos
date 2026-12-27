@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grid paths with obstacles game — Reef Courier | DP Adventure</title>
+<meta name="description" content="Guide a reef courier east or south. Chart every safe route to the beacon. Learn Grid paths with obstacles with an interactive replay and Java code.">
+<link rel="canonical" href="https://tools-maker-art.github.io/algos/grid-paths-with-obstacles.html">
+<meta property="og:title" content="Grid paths with obstacles game — Reef Courier">
+<meta property="og:description" content="Guide a reef courier east or south. Chart every safe route to the beacon. Learn Grid paths with obstacles with an interactive replay and Java code.">
+<meta property="og:url" content="https://tools-maker-art.github.io/algos/grid-paths-with-obstacles.html">
+<link rel="stylesheet" href="arcade.css">
+<script defer src="analytics.js"></script>
+</head>
+<body>
+<header><nav><a class="brand" href="index.html"><b>✦</b> DP Adventure</a><a href="dp-roadmap.html">53 lessons</a><a class="book" href="https://www.amazon.com/dp/B0FPRH8CKX?th=1" target="_blank" rel="noopener noreferrer sponsored"><img width="29" height="37" alt="" src="mandala.svg"><span>Floral Mandalas ↗</span></a></nav></header>
+<main class="play"><div class="eyebrow"><a href="index.html">Games</a> / Easy / 04 <b id="xp">0 XP</b><button id="sound" aria-label="Toggle sound">Sound off</button></div>
+<h1>Reef Courier</h1><p class="goal">Guide a reef courier east or south. Chart every safe route to the beacon.</p>
+<section id="game" data-id="3" aria-label="Reef Courier interactive game">
+<div id="steps"></div><div id="field"><div id="art"></div><div id="board"></div><div id="spark"></div></div>
+<div id="nova"><b>✦ NOVA</b><div id="talk" aria-live="polite"></div><div id="moves"></div><div id="reply" role="status"></div></div>
+<div id="tools"><button id="reset">↺ Restart game</button><button id="skip">Open replay →</button></div>
+</section>
+<noscript>Enable JavaScript to play. The strategy and related lessons are available below.</noscript>
+<article><div class="cap">FIELD GUIDE</div><h2>Grid paths with obstacles</h2><p>A route is a sequence of turns. Different routes can meet at the same cell.</p>
+<details><summary>Strategy and memory</summary><p><b>What changes?</b> Your row and column.</p><p>Routes beginning east cannot begin south. Add the counts from the two safe neighbors. The beacon gives one route. A reef or a position outside the map gives none.</p><p>Update a single row from right to left. The current cell holds south and its updated neighbor holds east.</p></details>
+<details id="java"><summary>Java walkthrough</summary><p id="complexity"></p><pre id="code"></pre><div id="walk"></div></details>
+<h3>Practice the variations</h3><div class="links"><a href="levels/level-08-unique-paths.html">08 · 🦊 Fox in the Forest ↗</a><a href="levels/level-09-unique-paths-2.html">09 · 🪨 Boulders in the Way ↗</a></div></article>
+<div class="end"><a href="house-robber-and-non-adjacent-sums.html">← Moon Orchard</a><a href="minimum-path-sum-on-grids.html">Glacier Run →</a></div></main>
+<script type="application/json" id="config">{"name":"Reef Courier","topic":"Grid paths with obstacles","icon":"🐠","ids":[8,9],"goal":"Guide a reef courier east or south. Chart every safe route to the beacon.","state":"Your row and column","rule":"Routes beginning east cannot begin south. Add the counts from the two safe neighbors.","base":"The beacon gives one route. A reef or a position outside the map gives none.","space":"Update a single row from right to left. The current cell holds south and its updated neighbor holds east.","transfer":"A route is a sequence of turns. Different routes can meet at the same cell.","i":3,"file":"grid-paths-with-obstacles.html","tier":"Easy"}</script><script defer src="missions.js"></script><script defer src="java.js"></script><footer><a href="index.html">All games</a> · <a href="dp-roadmap.html">Original roadmap</a> · Progress stays in this browser. Google Analytics measures visits and game milestones.</footer><script defer src="arcade.js"></script></body></html>
