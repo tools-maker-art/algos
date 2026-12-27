@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Longest common subsequence game — Echo Signals | DP Adventure</title>
+<meta name="description" content="Synchronize two radio messages. Keep matching letters in order and skip interference. Learn Longest common subsequence with an interactive replay and Java code.">
+<link rel="canonical" href="https://tools-maker-art.github.io/algos/longest-common-subsequence.html">
+<meta property="og:title" content="Longest common subsequence game — Echo Signals">
+<meta property="og:description" content="Synchronize two radio messages. Keep matching letters in order and skip interference. Learn Longest common subsequence with an interactive replay and Java code.">
+<meta property="og:url" content="https://tools-maker-art.github.io/algos/longest-common-subsequence.html">
+<link rel="stylesheet" href="arcade.css">
+<script defer src="analytics.js"></script>
+</head>
+<body>
+<header><nav><a class="brand" href="index.html"><b>✦</b> DP Adventure</a><a href="dp-roadmap.html">53 lessons</a><a class="book" href="https://www.amazon.com/dp/B0FPRH8CKX?th=1" target="_blank" rel="noopener noreferrer sponsored"><img width="29" height="37" alt="" src="mandala.svg"><span>Floral Mandalas ↗</span></a></nav></header>
+<main class="play"><div class="eyebrow"><a href="index.html">Games</a> / Medium / 08 <b id="xp">0 XP</b><button id="sound" aria-label="Toggle sound">Sound off</button></div>
+<h1>Echo Signals</h1><p class="goal">Synchronize two radio messages. Keep matching letters in order and skip interference.</p>
+<section id="game" data-id="7" aria-label="Echo Signals interactive game">
+<div id="steps"></div><div id="field"><div id="art"></div><div id="board"></div><div id="spark"></div></div>
+<div id="nova"><b>✦ NOVA</b><div id="talk" aria-live="polite"></div><div id="moves"></div><div id="reply" role="status"></div></div>
+<div id="tools"><button id="reset">↺ Restart game</button><button id="skip">Open replay →</button></div>
+</section>
+<noscript>Enable JavaScript to play. The strategy and related lessons are available below.</noscript>
+<article><div class="cap">FIELD GUIDE</div><h2>Longest common subsequence</h2><p>A substring must stay continuous. A subsequence may skip interference.</p>
+<details><summary>Strategy and memory</summary><p><b>What changes?</b> Unread position in each message.</p><p>Matching letters can join the signal. Otherwise skip a letter in either message and compare the two possible lengths. If either transmission ends there are no further matches.</p><p>Keep two rows for length. Keep parent choices too if you want to reconstruct a signal directly.</p></details>
+<details id="java"><summary>Java walkthrough</summary><p id="complexity"></p><pre id="code"></pre><div id="walk"></div></details>
+<h3>Practice the variations</h3><div class="links"><a href="levels/level-24-lcs.html">24 · 🧬 Twin Spy Notes ↗</a><a href="levels/level-25-print-lcs.html">25 · 🖨️ Print the Phrase ↗</a><a href="levels/level-26-longest-common-substring.html">26 · 🪞 Mirror Words ↗</a><a href="levels/level-27-scs.html">27 · ✂️ Stitch the Notes ↗</a><a href="levels/level-28-min-insertions-palindrome.html">28 · 🪞 Symmetry Insertions ↗</a><a href="levels/level-29-min-deletions-equal.html">29 · 🧽 Make Twins Match ↗</a><a href="levels/level-32-distinct-subsequences.html">32 · 🔍 Hidden Patterns ↗</a></div></article>
+<div class="end"><a href="coin-change-and-unbounded-knapsack.html">← Crystal Mint</a><a href="longest-increasing-subsequence.html">Skyline Relay →</a></div></main>
+<script type="application/json" id="config">{"name":"Echo Signals","topic":"Longest common subsequence","icon":"📡","ids":[24,25,26,27,28,29,32],"goal":"Synchronize two radio messages. Keep matching letters in order and skip interference.","state":"Unread position in each message","rule":"Matching letters can join the signal. Otherwise skip a letter in either message and compare the two possible lengths.","base":"If either transmission ends there are no further matches.","space":"Keep two rows for length. Keep parent choices too if you want to reconstruct a signal directly.","transfer":"A substring must stay continuous. A subsequence may skip interference.","i":7,"file":"longest-common-subsequence.html","tier":"Medium"}</script><script defer src="missions.js"></script><script defer src="java.js"></script><footer><a href="index.html">All games</a> · <a href="dp-roadmap.html">Original roadmap</a> · Progress stays in this browser. Google Analytics measures visits and game milestones.</footer><script defer src="arcade.js"></script></body></html>
