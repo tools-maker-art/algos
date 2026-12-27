@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interval DP and matrix chain multiplication game — Prism Forge | DP Adventure</title>
+<meta name="description" content="Split a chain of lenses into compatible groups. Minimize the total number of scalar multiplications. Learn Interval DP and matrix chain multiplication with an interactive replay and Java code.">
+<link rel="canonical" href="https://tools-maker-art.github.io/algos/interval-dp-and-matrix-chain-multiplication.html">
+<meta property="og:title" content="Interval DP and matrix chain multiplication game — Prism Forge">
+<meta property="og:description" content="Split a chain of lenses into compatible groups. Minimize the total number of scalar multiplications. Learn Interval DP and matrix chain multiplication with an interactive replay and Java code.">
+<meta property="og:url" content="https://tools-maker-art.github.io/algos/interval-dp-and-matrix-chain-multiplication.html">
+<link rel="stylesheet" href="arcade.css">
+<script defer src="analytics.js"></script>
+</head>
+<body>
+<header><nav><a class="brand" href="index.html"><b>✦</b> DP Adventure</a><a href="dp-roadmap.html">53 lessons</a><a class="book" href="https://www.amazon.com/dp/B0FPRH8CKX?th=1" target="_blank" rel="noopener noreferrer sponsored"><img width="29" height="37" alt="" src="mandala.svg"><span>Floral Mandalas ↗</span></a></nav></header>
+<main class="play"><div class="eyebrow"><a href="index.html">Games</a> / Hard / 13 <b id="xp">0 XP</b><button id="sound" aria-label="Toggle sound">Sound off</button></div>
+<h1>Prism Forge</h1><p class="goal">Split a chain of lenses into compatible groups. Minimize the total number of scalar multiplications.</p>
+<section id="game" data-id="12" aria-label="Prism Forge interactive game">
+<div id="steps"></div><div id="field"><div id="art"></div><div id="board"></div><div id="spark"></div></div>
+<div id="nova"><b>✦ NOVA</b><div id="talk" aria-live="polite"></div><div id="moves"></div><div id="reply" role="status"></div></div>
+<div id="tools"><button id="reset">↺ Restart game</button><button id="skip">Open replay →</button></div>
+</section>
+<noscript>Enable JavaScript to play. The strategy and related lessons are available below.</noscript>
+<article><div class="cap">FIELD GUIDE</div><h2>Interval DP and matrix chain multiplication</h2><p>For cutting a stick the first cut separates independent pieces. For balloons choose the last pop so its neighbors are fixed.</p>
+<details><summary>Strategy and memory</summary><p><b>What changes?</b> First and last lens in a group.</p><p>Pick the last join. Its dimensions fix the work. The two smaller chains can now be optimized independently. A single matrix requires no multiplication.</p><p>Fill short intervals before long ones. Two rows generally lose earlier split costs.</p></details>
+<details id="java"><summary>Java walkthrough</summary><p id="complexity"></p><pre id="code"></pre><div id="walk"></div></details>
+<h3>Practice the variations</h3><div class="links"><a href="levels/level-45-mcm.html">45 · 🧮 Where to Multiply? ↗</a><a href="levels/level-46-cut-stick.html">46 · 🪓 Where to Cut? ↗</a><a href="levels/level-47-burst-balloons.html">47 · 🎈 Pop the Balloons ↗</a></div></article>
+<div class="end"><a href="cherry-pickup-with-two-robots.html">← Twin Rovers</a><a href="word-break-and-partition-dp.html">Rune Vault →</a></div></main>
+<script type="application/json" id="config">{"name":"Prism Forge","topic":"Interval DP and matrix chain multiplication","icon":"🔮","ids":[45,46,47],"goal":"Split a chain of lenses into compatible groups. Minimize the total number of scalar multiplications.","state":"First and last lens in a group","rule":"Pick the last join. Its dimensions fix the work. The two smaller chains can now be optimized independently.","base":"A single matrix requires no multiplication.","space":"Fill short intervals before long ones. Two rows generally lose earlier split costs.","transfer":"For cutting a stick the first cut separates independent pieces. For balloons choose the last pop so its neighbors are fixed.","i":12,"file":"interval-dp-and-matrix-chain-multiplication.html","tier":"Hard"}</script><script defer src="missions.js"></script><script defer src="java.js"></script><footer><a href="index.html">All games</a> · <a href="dp-roadmap.html">Original roadmap</a> · Progress stays in this browser. Google Analytics measures visits and game milestones.</footer><script defer src="arcade.js"></script></body></html>

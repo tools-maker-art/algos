@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>0/1 knapsack and subset sum game — Cargo Bay | DP Adventure</title>
+<meta name="description" content="Load the most valuable cargo into a small hold. Each crate can be taken only once. Learn 0/1 knapsack and subset sum with an interactive replay and Java code.">
+<link rel="canonical" href="https://tools-maker-art.github.io/algos/0-1-knapsack-and-subset-sum.html">
+<meta property="og:title" content="0/1 knapsack and subset sum game — Cargo Bay">
+<meta property="og:description" content="Load the most valuable cargo into a small hold. Each crate can be taken only once. Learn 0/1 knapsack and subset sum with an interactive replay and Java code.">
+<meta property="og:url" content="https://tools-maker-art.github.io/algos/0-1-knapsack-and-subset-sum.html">
+<link rel="stylesheet" href="arcade.css">
+<script defer src="analytics.js"></script>
+</head>
+<body>
+<header><nav><a class="brand" href="index.html"><b>✦</b> DP Adventure</a><a href="dp-roadmap.html">53 lessons</a><a class="book" href="https://www.amazon.com/dp/B0FPRH8CKX?th=1" target="_blank" rel="noopener noreferrer sponsored"><img width="29" height="37" alt="" src="mandala.svg"><span>Floral Mandalas ↗</span></a></nav></header>
+<main class="play"><div class="eyebrow"><a href="index.html">Games</a> / Medium / 06 <b id="xp">0 XP</b><button id="sound" aria-label="Toggle sound">Sound off</button></div>
+<h1>Cargo Bay</h1><p class="goal">Load the most valuable cargo into a small hold. Each crate can be taken only once.</p>
+<section id="game" data-id="5" aria-label="Cargo Bay interactive game">
+<div id="steps"></div><div id="field"><div id="art"></div><div id="board"></div><div id="spark"></div></div>
+<div id="nova"><b>✦ NOVA</b><div id="talk" aria-live="polite"></div><div id="moves"></div><div id="reply" role="status"></div></div>
+<div id="tools"><button id="reset">↺ Restart game</button><button id="skip">Open replay →</button></div>
+</section>
+<noscript>Enable JavaScript to play. The strategy and related lessons are available below.</noscript>
+<article><div class="cap">FIELD GUIDE</div><h2>0/1 knapsack and subset sum</h2><p>For exact subset sum ask whether the remaining capacity can reach zero. For counting, add the successful branches.</p>
+<details><summary>Strategy and memory</summary><p><b>What changes?</b> Next crate and free capacity.</p><p>Skip the crate or, if it fits, take its value and shrink the hold. Advance to the next crate either way. After the last crate no value remains to collect.</p><p>One capacity row works. Sweep down so a crate cannot feed its own update.</p></details>
+<details id="java"><summary>Java walkthrough</summary><p id="complexity"></p><pre id="code"></pre><div id="walk"></div></details>
+<h3>Practice the variations</h3><div class="links"><a href="levels/level-14-subset-sum.html">14 · 🎒 Hit the Target? ↗</a><a href="levels/level-15-partition-equal-subset.html">15 · ⚖️ Fair-Share Day ↗</a><a href="levels/level-16-count-subsets-sum-k.html">16 · 🔢 How Many Wallets? ↗</a><a href="levels/level-17-min-subset-diff.html">17 · ⚖️ Smallest Sibling Quarrel ↗</a><a href="levels/level-18-target-sum.html">18 · ➕ Plus or Minus? ↗</a><a href="levels/level-19-01-knapsack.html">19 · 🎒 Pirate&rsquo;s Greedy Bag ↗</a></div></article>
+<div class="end"><a href="minimum-path-sum-on-grids.html">← Glacier Run</a><a href="coin-change-and-unbounded-knapsack.html">Crystal Mint →</a></div></main>
+<script type="application/json" id="config">{"name":"Cargo Bay","topic":"0/1 knapsack and subset sum","icon":"🎒","ids":[14,15,16,17,18,19],"goal":"Load the most valuable cargo into a small hold. Each crate can be taken only once.","state":"Next crate and free capacity","rule":"Skip the crate or, if it fits, take its value and shrink the hold. Advance to the next crate either way.","base":"After the last crate no value remains to collect.","space":"One capacity row works. Sweep down so a crate cannot feed its own update.","transfer":"For exact subset sum ask whether the remaining capacity can reach zero. For counting, add the successful branches.","i":5,"file":"0-1-knapsack-and-subset-sum.html","tier":"Medium"}</script><script defer src="missions.js"></script><script defer src="java.js"></script><footer><a href="index.html">All games</a> · <a href="dp-roadmap.html">Original roadmap</a> · Progress stays in this browser. Google Analytics measures visits and game milestones.</footer><script defer src="arcade.js"></script></body></html>

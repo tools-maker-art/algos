@@ -1,0 +1,63 @@
+// Run from the repository root with: node arcade.test.cjs
+// Node's built-in VM exercises the game handlers. This is not a browser layout test.
+const fs=require('fs'),assert=require('assert/strict'),vm=require('vm');
+const src=['missions.js','java.js','arcade.js'].map(p=>fs.readFileSync(p,'utf8')).join('\n');
+const scoring=[[5,7],[3,2],[15,13],[2,4],[9,13],[15,15],[2,4],[3,2],[4,4],[8,7],[1,2],[24,43],[76,28],[4,1],[8,8]];
+const read=p=>fs.readFileSync(p,'utf8');
+class Elem{
+ constructor(){this.children=[];this.textContent='';this.classList={toggle(){}}}
+ append(b){this.children.push(b)} replaceChildren(){this.children=[]}
+ remove(){} querySelectorAll(){return this.children} click(){if(!this.disabled)this.onclick()} scrollIntoView(){}
+}
+const storage=new Map();let count=0;
+const pages = [...read('index.html').matchAll(/class="card" data-id="(\d+)" href="([^"]+)"/g)];
+assert.equal(pages.length,15);
+const allLessons=[];
+for(const [,index,file] of pages){
+ const g=JSON.parse(read(file).match(/id="config">(.+?)<\/script>/)[1]);
+ assert.equal(g.i,+index);
+ allLessons.push(...g.ids);
+ assert(read(file).includes('src="analytics.js"'));
+ assert(read(file).includes('rel="canonical"'));
+ const els={},events=[],timers=new Map();
+ let get=id=>els[id]??=new Elem();
+ get('config').textContent=read(g.file).match(/id="config">(.+?)<\/script>/)[1];
+ const ctx={document:{querySelector:()=>null,getElementById:get,createElement:()=>new Elem(),addEventListener(){}},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},window:{dpAnalyticsLoaded:true,dataLayer:{push:e=>events.push([...e])}},setTimeout:f=>{timers.set(f,f);return f},clearTimeout:f=>timers.delete(f)};
+ vm.createContext(ctx);vm.runInContext(src.replace('art();java();setup(false)','window.snap=()=>({model,stage,graph,mode,history,found,stack});art();java();setup(false)'),ctx);
+ const snap=ctx.window.snap;
+ const options=()=>get('moves').children;
+ const choose=b=>{assert(b,g.name+': '+get('talk').textContent);b.click();count++;for(const f of [...timers.keys()]){timers.delete(f);f()}};
+ const find=re=>options().find(b=>re.test(b.textContent));
+ const run=hard=>{
+  let {graph,model}=snap();assert.equal(graph.root.value,scoring[g.i][+hard]);assert(graph.hits.length);
+  let plans=graph.routes.length?graph.routes:[null];
+  for(const plan of plans){
+   let i=0;
+   while(snap().mode==='play'&&i<25){
+    let n=snap().stack.at(-1),e=plan?plan[i]:n.edges.find(e=>e.value===n.value);
+    choose(options()[e.i]);i++
+   }
+   assert(i<25);if(find(/Try another run/))choose(find(/Try another run/))
+  }
+ };
+ run(false);choose(find(/Replay my/));
+ let loops=0;
+ while(snap().stage!==4&&loops++<90){
+   const prev=options();
+   for(const b of prev){
+     if(/Jump to|Calculate again/.test(b.textContent))continue;
+     choose(b);if(options()!==prev)break;
+   }
+   assert.notEqual(prev,options())
+ }
+ assert(loops<90);run(true);choose(find(/Unlock Java|Final distress/));
+ if(g.i===0){choose(find(/latest two/));while(find(/Add and shift/))choose(find(/Add and shift/));choose(find(/Fast forward/));choose(find(/Unlock Java/))}
+ assert.equal(snap().stage,5);
+ for(let i=0;i<5;i++)get('walk').children[0].click();
+ assert.equal(events.filter(e=>e[1]==='level_complete').length,1);
+ assert.equal(events.filter(e=>e[1]==='game_complete').length,+(g.i===14));
+ console.log(g.name,'OK')
+}
+assert.deepEqual(allLessons.sort((a,b)=>a-b),Array.from({length:53},(_,i)=>i+1));
+console.log(count+' interactions tested')
+

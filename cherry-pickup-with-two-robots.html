@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cherry pickup with two robots game — Twin Rovers | DP Adventure</title>
+<meta name="description" content="Drive two rovers down a crater. Collect minerals together. A shared tile pays only once. Learn Cherry pickup with two robots with an interactive replay and Java code.">
+<link rel="canonical" href="https://tools-maker-art.github.io/algos/cherry-pickup-with-two-robots.html">
+<meta property="og:title" content="Cherry pickup with two robots game — Twin Rovers">
+<meta property="og:description" content="Drive two rovers down a crater. Collect minerals together. A shared tile pays only once. Learn Cherry pickup with two robots with an interactive replay and Java code.">
+<meta property="og:url" content="https://tools-maker-art.github.io/algos/cherry-pickup-with-two-robots.html">
+<link rel="stylesheet" href="arcade.css">
+<script defer src="analytics.js"></script>
+</head>
+<body>
+<header><nav><a class="brand" href="index.html"><b>✦</b> DP Adventure</a><a href="dp-roadmap.html">53 lessons</a><a class="book" href="https://www.amazon.com/dp/B0FPRH8CKX?th=1" target="_blank" rel="noopener noreferrer sponsored"><img width="29" height="37" alt="" src="mandala.svg"><span>Floral Mandalas ↗</span></a></nav></header>
+<main class="play"><div class="eyebrow"><a href="index.html">Games</a> / Hard / 12 <b id="xp">0 XP</b><button id="sound" aria-label="Toggle sound">Sound off</button></div>
+<h1>Twin Rovers</h1><p class="goal">Drive two rovers down a crater. Collect minerals together. A shared tile pays only once.</p>
+<section id="game" data-id="11" aria-label="Twin Rovers interactive game">
+<div id="steps"></div><div id="field"><div id="art"></div><div id="board"></div><div id="spark"></div></div>
+<div id="nova"><b>✦ NOVA</b><div id="talk" aria-live="polite"></div><div id="moves"></div><div id="reply" role="status"></div></div>
+<div id="tools"><button id="reset">↺ Restart game</button><button id="skip">Open replay →</button></div>
+</section>
+<noscript>Enable JavaScript to play. The strategy and related lessons are available below.</noscript>
+<article><div class="cap">FIELD GUIDE</div><h2>Cherry pickup with two robots</h2><p>Separate greedy routes may charge twice for the same mineral deposit.</p>
+<details><summary>Strategy and memory</summary><p><b>What changes?</b> Row and both rover columns.</p><p>Choose both next columns together. Collect this row once and add the best combined future. On the last row collect the occupied tiles and stop.</p><p>Keep two layers of column pairs. Swapping identical rovers does not change the reward.</p></details>
+<details id="java"><summary>Java walkthrough</summary><p id="complexity"></p><pre id="code"></pre><div id="walk"></div></details>
+<h3>Practice the variations</h3><div class="links"><a href="levels/level-13-cherry-pickup.html">13 · 🍒 Two Friends, One Orchard ↗</a></div></article>
+<div class="end"><a href="edit-distance-and-string-alignment.html">← Cipher Repair</a><a href="interval-dp-and-matrix-chain-multiplication.html">Prism Forge →</a></div></main>
+<script type="application/json" id="config">{"name":"Twin Rovers","topic":"Cherry pickup with two robots","icon":"🤖","ids":[13],"goal":"Drive two rovers down a crater. Collect minerals together. A shared tile pays only once.","state":"Row and both rover columns","rule":"Choose both next columns together. Collect this row once and add the best combined future.","base":"On the last row collect the occupied tiles and stop.","space":"Keep two layers of column pairs. Swapping identical rovers does not change the reward.","transfer":"Separate greedy routes may charge twice for the same mineral deposit.","i":11,"file":"cherry-pickup-with-two-robots.html","tier":"Hard"}</script><script defer src="missions.js"></script><script defer src="java.js"></script><footer><a href="index.html">All games</a> · <a href="dp-roadmap.html">Original roadmap</a> · Progress stays in this browser. Google Analytics measures visits and game milestones.</footer><script defer src="arcade.js"></script></body></html>

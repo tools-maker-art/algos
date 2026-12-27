@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stock trading with constraints game — Orbit Exchange | DP Adventure</title>
+<meta name="description" content="Trade energy cells across a price timeline. Hold at most one cell. Finish with the most credits. Learn Stock trading with constraints with an interactive replay and Java code.">
+<link rel="canonical" href="https://tools-maker-art.github.io/algos/stock-trading-with-constraints.html">
+<meta property="og:title" content="Stock trading with constraints game — Orbit Exchange">
+<meta property="og:description" content="Trade energy cells across a price timeline. Hold at most one cell. Finish with the most credits. Learn Stock trading with constraints with an interactive replay and Java code.">
+<meta property="og:url" content="https://tools-maker-art.github.io/algos/stock-trading-with-constraints.html">
+<link rel="stylesheet" href="arcade.css">
+<script defer src="analytics.js"></script>
+</head>
+<body>
+<header><nav><a class="brand" href="index.html"><b>✦</b> DP Adventure</a><a href="dp-roadmap.html">53 lessons</a><a class="book" href="https://www.amazon.com/dp/B0FPRH8CKX?th=1" target="_blank" rel="noopener noreferrer sponsored"><img width="29" height="37" alt="" src="mandala.svg"><span>Floral Mandalas ↗</span></a></nav></header>
+<main class="play"><div class="eyebrow"><a href="index.html">Games</a> / Medium / 10 <b id="xp">0 XP</b><button id="sound" aria-label="Toggle sound">Sound off</button></div>
+<h1>Orbit Exchange</h1><p class="goal">Trade energy cells across a price timeline. Hold at most one cell. Finish with the most credits.</p>
+<section id="game" data-id="9" aria-label="Orbit Exchange interactive game">
+<div id="steps"></div><div id="field"><div id="art"></div><div id="board"></div><div id="spark"></div></div>
+<div id="nova"><b>✦ NOVA</b><div id="talk" aria-live="polite"></div><div id="moves"></div><div id="reply" role="status"></div></div>
+<div id="tools"><button id="reset">↺ Restart game</button><button id="skip">Open replay →</button></div>
+</section>
+<noscript>Enable JavaScript to play. The strategy and related lessons are available below.</noscript>
+<article><div class="cap">FIELD GUIDE</div><h2>Stock trading with constraints</h2><p>Fees change a reward. Cooldown changes the next day. A sale limit changes the state.</p>
+<details><summary>Strategy and memory</summary><p><b>What changes?</b> Day, inventory and sales left.</p><p>Waiting advances time. Buying costs today’s price. Selling earns the price minus a fee and uses one sale. At closing, empty inventory earns zero more. Unsold inventory has no resale value.</p><p>Keep just the future rows needed for waiting and cooldown. Preserve separate answers for holding and empty.</p></details>
+<details id="java"><summary>Java walkthrough</summary><p id="complexity"></p><pre id="code"></pre><div id="walk"></div></details>
+<h3>Practice the variations</h3><div class="links"><a href="levels/level-39-stock-1.html">39 · 💹 Buy Low, Sell High ↗</a><a href="levels/level-40-stock-2.html">40 · 🤑 Daily Hustle ↗</a><a href="levels/level-41-stock-3.html">41 · 🎟️ Two Tickets Only ↗</a><a href="levels/level-42-stock-4.html">42 · 🎫 K Tickets ↗</a><a href="levels/level-43-stock-cooldown.html">43 · ❄️ One-Day Cooldown ↗</a><a href="levels/level-44-stock-fee.html">44 · 💸 The Tax Man ↗</a></div></article>
+<div class="end"><a href="longest-increasing-subsequence.html">← Skyline Relay</a><a href="edit-distance-and-string-alignment.html">Cipher Repair →</a></div></main>
+<script type="application/json" id="config">{"name":"Orbit Exchange","topic":"Stock trading with constraints","icon":"📈","ids":[39,40,41,42,43,44],"goal":"Trade energy cells across a price timeline. Hold at most one cell. Finish with the most credits.","state":"Day, inventory and sales left","rule":"Waiting advances time. Buying costs today’s price. Selling earns the price minus a fee and uses one sale.","base":"At closing, empty inventory earns zero more. Unsold inventory has no resale value.","space":"Keep just the future rows needed for waiting and cooldown. Preserve separate answers for holding and empty.","transfer":"Fees change a reward. Cooldown changes the next day. A sale limit changes the state.","i":9,"file":"stock-trading-with-constraints.html","tier":"Medium"}</script><script defer src="missions.js"></script><script defer src="java.js"></script><footer><a href="index.html">All games</a> · <a href="dp-roadmap.html">Original roadmap</a> · Progress stays in this browser. Google Analytics measures visits and game milestones.</footer><script defer src="arcade.js"></script></body></html>
