@@ -1219,6 +1219,7 @@ short(53,'H','Advanced','word-break-2','📚 All Possible Sentences','Word Break
 PAGE = """<!doctype html>
 <html lang="en">
 <head>
+<script defer src="../analytics.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Level {num} · {fun} · DP Adventure</title>
