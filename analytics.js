@@ -47,3 +47,27 @@
   });
   observer.observe(summary, { attributes: true, attributeFilter: ['hidden'] });
 })();
+
+// Keep the original 53 standalone lessons linked to the new campaign.
+(function(){
+ const match=location.pathname.match(/\/levels\/level-(\d+)-/);
+ const nav=document.querySelector('header.topbar nav');
+ if(!nav)return;
+ if(match){
+  const targets=["fibonacci-and-climbing-stairs.html","fibonacci-and-climbing-stairs.html","frog-jump-and-minimum-energy.html","frog-jump-and-minimum-energy.html","house-robber-and-non-adjacent-sums.html","house-robber-and-non-adjacent-sums.html","house-robber-and-non-adjacent-sums.html","grid-paths-with-obstacles.html","grid-paths-with-obstacles.html","minimum-path-sum-on-grids.html","minimum-path-sum-on-grids.html","minimum-path-sum-on-grids.html","cherry-pickup-with-two-robots.html","0-1-knapsack-and-subset-sum.html","0-1-knapsack-and-subset-sum.html","0-1-knapsack-and-subset-sum.html","0-1-knapsack-and-subset-sum.html","0-1-knapsack-and-subset-sum.html","0-1-knapsack-and-subset-sum.html","coin-change-and-unbounded-knapsack.html","coin-change-and-unbounded-knapsack.html","coin-change-and-unbounded-knapsack.html","coin-change-and-unbounded-knapsack.html","longest-common-subsequence.html","longest-common-subsequence.html","longest-common-subsequence.html","longest-common-subsequence.html","longest-common-subsequence.html","longest-common-subsequence.html","edit-distance-and-string-alignment.html","edit-distance-and-string-alignment.html","longest-common-subsequence.html","longest-increasing-subsequence.html","longest-increasing-subsequence.html","longest-increasing-subsequence.html","longest-increasing-subsequence.html","longest-increasing-subsequence.html","longest-increasing-subsequence.html","stock-trading-with-constraints.html","stock-trading-with-constraints.html","stock-trading-with-constraints.html","stock-trading-with-constraints.html","stock-trading-with-constraints.html","stock-trading-with-constraints.html","interval-dp-and-matrix-chain-multiplication.html","interval-dp-and-matrix-chain-multiplication.html","interval-dp-and-matrix-chain-multiplication.html","word-break-and-partition-dp.html","word-break-and-partition-dp.html","maximal-rectangle-and-histogram-boundaries.html","maximal-rectangle-and-histogram-boundaries.html","word-break-and-partition-dp.html","word-break-and-partition-dp.html"];
+  const play=document.createElement('a');
+  play.href='../'+targets[Number(match[1])-1];
+  play.textContent='Play game';
+  nav.prepend(play);
+ }
+ const book=document.createElement('a');
+ book.href='https://www.amazon.com/dp/B0FPRH8CKX?th=1';
+ book.target='_blank';
+ book.rel='noopener noreferrer sponsored';
+ const cover=new Image(26,33);
+ cover.alt='Floral Mandalas coloring book';
+ cover.src=(match?'../':'')+'mandala.svg';
+ book.append(cover);
+ nav.style.flexWrap='wrap';
+ nav.append(book);
+})();
