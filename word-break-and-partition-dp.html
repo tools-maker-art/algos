@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Word break and partition DP game — Rune Vault | DP Adventure</title>
+<meta name="description" content="Decode a sealed message. Use whole dictionary words to find every legal reading. Learn Word break and partition DP with an interactive replay and Java code.">
+<link rel="canonical" href="https://tools-maker-art.github.io/algos/word-break-and-partition-dp.html">
+<meta property="og:title" content="Word break and partition DP game — Rune Vault">
+<meta property="og:description" content="Decode a sealed message. Use whole dictionary words to find every legal reading. Learn Word break and partition DP with an interactive replay and Java code.">
+<meta property="og:url" content="https://tools-maker-art.github.io/algos/word-break-and-partition-dp.html">
+<link rel="stylesheet" href="arcade.css">
+<script defer src="analytics.js"></script>
+</head>
+<body>
+<header><nav><a class="brand" href="index.html"><b>✦</b> DP Adventure</a><a href="dp-roadmap.html">53 lessons</a><a class="book" href="https://www.amazon.com/dp/B0FPRH8CKX?th=1" target="_blank" rel="noopener noreferrer sponsored"><img width="29" height="37" alt="" src="mandala.svg"><span>Floral Mandalas ↗</span></a></nav></header>
+<main class="play"><div class="eyebrow"><a href="index.html">Games</a> / Hard / 14 <b id="xp">0 XP</b><button id="sound" aria-label="Toggle sound">Sound off</button></div>
+<h1>Rune Vault</h1><p class="goal">Decode a sealed message. Use whole dictionary words to find every legal reading.</p>
+<section id="game" data-id="13" aria-label="Rune Vault interactive game">
+<div id="steps"></div><div id="field"><div id="art"></div><div id="board"></div><div id="spark"></div></div>
+<div id="nova"><b>✦ NOVA</b><div id="talk" aria-live="polite"></div><div id="moves"></div><div id="reply" role="status"></div></div>
+<div id="tools"><button id="reset">↺ Restart game</button><button id="skip">Open replay →</button></div>
+</section>
+<noscript>Enable JavaScript to play. The strategy and related lessons are available below.</noscript>
+<article><div class="cap">FIELD GUIDE</div><h2>Word break and partition DP</h2><p>Change valid words to palindromes, add a piece cost and minimize. For a yes-or-no lock, stop after the first successful reading.</p>
+<details><summary>Strategy and memory</summary><p><b>What changes?</b> First unread character.</p><p>Try each matching first word. Add the number of ways to decode the suffix after that word. A fully consumed message is one complete reading. A dead end gives zero.</p><p>Keep counts by suffix. If the longest word has length K, only K future counts are needed.</p></details>
+<details id="java"><summary>Java walkthrough</summary><p id="complexity"></p><pre id="code"></pre><div id="walk"></div></details>
+<h3>Practice the variations</h3><div class="links"><a href="levels/level-48-palindrome-partition-2.html">48 · 🔪 Slice into Palindromes ↗</a><a href="levels/level-49-partition-max-sum.html">49 · 📦 K-Sized Boxes ↗</a><a href="levels/level-52-word-break.html">52 · 📖 Dictionary Detective ↗</a><a href="levels/level-53-word-break-2.html">53 · 📚 All Possible Sentences ↗</a></div></article>
+<div class="end"><a href="interval-dp-and-matrix-chain-multiplication.html">← Prism Forge</a><a href="maximal-rectangle-and-histogram-boundaries.html">Solar Foundry →</a></div></main>
+<script type="application/json" id="config">{"name":"Rune Vault","topic":"Word break and partition DP","icon":"🔑","ids":[48,49,52,53],"goal":"Decode a sealed message. Use whole dictionary words to find every legal reading.","state":"First unread character","rule":"Try each matching first word. Add the number of ways to decode the suffix after that word.","base":"A fully consumed message is one complete reading. A dead end gives zero.","space":"Keep counts by suffix. If the longest word has length K, only K future counts are needed.","transfer":"Change valid words to palindromes, add a piece cost and minimize. For a yes-or-no lock, stop after the first successful reading.","i":13,"file":"word-break-and-partition-dp.html","tier":"Hard"}</script><script defer src="missions.js"></script><script defer src="java.js"></script><footer><a href="index.html">All games</a> · <a href="dp-roadmap.html">Original roadmap</a> · Progress stays in this browser. Google Analytics measures visits and game milestones.</footer><script defer src="arcade.js"></script></body></html>
