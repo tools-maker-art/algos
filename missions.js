@@ -1,4 +1,4 @@
-function mission(id,hard=false){
+function mission(id,hard=false,practice){
   // Each move is [label, immediate reward or cost, ...remaining missions].
   // A numeric result ends the current branch. Small boards let us replay every call.
   const min='min',max='max',sum='count';
@@ -63,20 +63,26 @@ function mission(id,hard=false){
   }
   if(id===7||id===10){
     const edit=id===10;
-    const a=edit?(hard?'CART':'CAT'):(hard?'ABBA':'AXBC'),b=edit?(hard?'CASTS':'CUT'):(hard?'ABA':'ABC');
+    const [a,b]=edit?(practice||(hard?['CART','CASTS']:['CAT','CUT'])):(hard?['ABBA','ABA']:['AXBC','ABC']);
     const count=!edit&&hard;
-    return make(count?sum:edit?min:max,[0,0],(i,j)=>`${tail(a,i)} / ${tail(b,j)}`,(i,j)=>{
+    const puzzle=make(count?sum:edit?min:max,[0,0],(i,j)=>`${tail(a,i)} / ${tail(b,j)}`,(i,j)=>{
       if(count){
         if(j===b.length)return 1;if(i===a.length||a.length-i<b.length-j)return 0;
         const v=[['Skip '+a[i],0,[i+1,j]]];if(a[i]===b[j])v.push(['Use '+a[i],0,[i+1,j+1]]);return v
       }
-      if(i===a.length||j===b.length)return edit?a.length-i+b.length-j:0;
-      let v=edit?[['Delete '+a[i],1,[i+1,j]],['Insert '+b[j],1,[i,j+1]],['Replace '+a[i]+' → '+b[j],1,[i+1,j+1]]]:
+      if(edit){
+        if(i===a.length&&j===b.length)return 0;
+        if(i===a.length)return [['Add '+b[j]+' at end',1,[i,j+1]]];
+        if(j===b.length)return [['Delete '+a[i],1,[i+1,j]]];
+      }else if(i===a.length||j===b.length)return 0;
+      let v=edit?[['Delete '+a[i],1,[i+1,j]],['Insert '+b[j]+' before '+a[i],1,[i,j+1]],['Replace '+a[i]+' → '+b[j],1,[i+1,j+1]]]:
        [['Skip upper '+a[i],0,[i+1,j]],['Skip lower '+b[j],0,[i,j+1]]];
-      if(a[i]===b[j])return [['Link '+a[i],edit?0:1,[i+1,j+1]],...v.slice(0,2)];
+      if(a[i]===b[j])return [[(edit?'Keep ':'Match ')+a[i],edit?0:1,[i+1,j+1]],...v.slice(0,2)];
       return v
     },(i,j)=>{let w=Math.max(a.length,b.length);return {...grid([[...a.padEnd(w)],[...b.padEnd(w)]],[i<a.length?i:-1,j<b.length?w+j:-1],[...range(i),...range(j).map(k=>w+k)]),legend:edit?'Turn top into bottom · leftovers cost 1 each':count?'Find every spelling of ABA in ABBA':'Match the lit letters · keep their order'}},
     edit?'Repair CART into CASTS. Inserting a letter consumes only the lower signal.':'How many ways can the upper trace spell the entire lower one? A matched character can also be skipped.');
+    puzzle.words=[a,b];
+    return puzzle;
   }
   if(id===8){
     const a=hard?[1,2,3,4,8,9]:[3,1,2,5,4,6];
