@@ -128,3 +128,35 @@ nav{gap:12px;font-size:12px;min-height:60px}.brand{font-size:15px}.book span{dis
 .word .fixed:after{content:"✓";position:absolute;top:-1px;right:1px;font-size:10px}
 #game[data-id="10"] h2{overflow-wrap:anywhere}
 @media(max-width:480px){.word>div{gap:2px}.word .tile{font-size:15px;min-height:36px}.word .fixed:after{font-size:8px}}
+
+/* Keep the board usable while the player inspects a Java call. */
+.studio{display:grid;gap:16px;align-items:start;grid-template-columns:minmax(0,1fr)}
+.studio #game{min-width:0}
+.lab{border:1px solid #345779;border-radius:18px;background:#0b192d;padding:12px;min-width:0}
+.lab summary{padding:4px;font-size:16px;color:var(--a)}
+.lab button{border:1px solid #3a5274;background:#182c47;color:#cce3ff;border-radius:8px;font-size:13px;min-height:38px;padding:6px 8px}
+.lab button[aria-pressed=true],.lab .transport button:nth-child(2){background:var(--a);color:#051829}
+.switches,.transport{display:flex;gap:5px;margin:9px 0;flex-wrap:wrap}
+.switches button,.transport button{flex:auto}
+.delta,.labfoot,.watch small{font-size:13px;color:var(--sub)}
+.watch{border-left:3px solid #ffc577;background:#172840;padding:10px 12px;font-size:14px;overflow-wrap:anywhere;margin-top:10px}
+.watch strong,.watch small{display:block}
+.watch strong{color:#ffe1a5}.watch small{margin-top:5px}
+.lab pre{position:relative;max-height:clamp(200px,39vh,520px);padding:10px 0;font:13px/1.65 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;counter-reset:row;margin:10px 0;tab-size:2}
+.lab pre span{display:block;position:relative;padding:0 8px 0 36px;min-height:1.65em}
+.lab pre span:before{counter-increment:row;content:counter(row);position:absolute;left:0;width:26px;text-align:right;color:#8ba7c7}
+.lab .changed{color:#79efd6}
+.lab pre .running{background:#493720;color:#ffe5a1;box-shadow:inset 3px 0 #ffc577}
+.labfoot button{margin-left:6px}
+@media(min-width:1040px){
+ .play:has(.studio){max-width:1460px;width:96vw}
+ .studio{grid-template-columns:minmax(0,1.24fr) minmax(430px,1fr)}
+ .studio.folded{grid-template-columns:minmax(0,1fr) 260px}
+ .lab{position:sticky;top:8px;max-height:96vh;overflow:auto}
+ .studio+article,.play article{max-width:850px}
+}
+@media(max-width:1039px){
+ .lab{grid-row:1}
+ .lab:not([open]){padding:5px 10px}
+ .lab pre{font-size:12px}
+}
