@@ -532,5 +532,34 @@ function arcade(){
     })
 }
   enrich();art();java();setup(false)
+  // Load the tutor independently so a network error never blocks the game.
+  if (typeof document.createElementNS === 'function') {
+    import('./nova.mjs').then(({mount})=>mount(()=>{
+      const text=q=>document.querySelector(q)?.textContent.trim()||'';
+      const current=mode==='play'?active():null;
+      const moves=history.map(e=>e.label);
+      let tip=g.rule;
+      if(current){
+        if(count()){
+          const unused=graph.routes.some(p=>!found.has(routeKey(p))&&history.every((e,i)=>e===p[i]));
+          tip=unused?'Check which endings you have already logged. Try changing just the last choice.':'Every successful ending from here is already logged. Undo a move to try another path.';
+        }else{
+          const possible=score+stack.reduce((v,n)=>v+n.value,0);
+          tip=possible===graph.root.value?'The target is still reachable. Compare the cost or reward now with what each move leaves for later.':'An earlier choice puts the target out of reach. Undo one move and compare your options.';
+        }
+      }
+      const challenge=briefing();
+      return {
+        game:g.name, topic:g.topic, stage:text('#steps .now'), goal:challenge.goal,
+        target:challenge.win, prompt:text('#talk'), feedback:text('#reply'),
+        position:current?.name||text('#board .caption'), moves, score,
+        board:current?model.layout(...current.a).values.join(' '):text('#board .focus'),
+        choices:current?current.edges.map(e=>e.label):[],
+        state:g.state, rule:g.rule, base:g.base, tip,
+        java:text('.lab .running'), trace:text('.lab .watch'),
+        approach:text('.lab [aria-pressed="true"]')
+      }
+    })).catch(()=>console.warn('NOVA unavailable. The game can still be played.'))
+  }
 }
 arcade();
