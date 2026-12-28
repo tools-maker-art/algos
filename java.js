@@ -61,3 +61,301 @@ const javaExamples = [
     "static int solar(int[] h) {\n    int n = h.length;\n    int[][] best = new int[n][n];\n    for (int l = n-1; l >= 0; l--) {\n|        int low = h[l];\n        best[l][l] = low;\n|        for (int r = l+1; r < n; r++) {\n            low = Math.min(low, h[r]);\n            best[l][r] = Math.max(low * (r-l+1),\n                Math.max(best[l+1][r], best[l][r-1]));\n|            // Store intervals for other boundaries.\n        }\n    }\n    return best[0][n-1];\n}"
   ]
 ];
+
+function javaLesson(m){
+  // One rule per board. Keep the decisions identical when switching execution order.
+  const h=m.hard;
+  const spec=(vars,limits,data,base,moves)=>({vars:vars.split(' '),limits,data,base,moves});
+  switch(m.id){
+    case 0:return spec('n',[4],'', 'n == 0|1',`int solo = f(n-1);
+int twin = n >= 2 ? f(n-2) : 0;
+${h?'int shuttle = n >= 3 ? f(n-3) : 0;\n':''}ans = solo + twin${h?' + shuttle':''};`);
+    case 1:return spec('i',[h?-5:-4],`int[] height = {${h?'2,8,7,3,9,4':'1,8,3,9,4'}};`,'i == height.length-1|0',`ans = Integer.MAX_VALUE;
+for (int j=i+1; j<=i+${h?3:2} && j<height.length; j++) {
+    int fuel = Math.abs(height[i]-height[j]);
+    ans = Math.min(ans, fuel + f(j));
+}`);
+    case 2:return spec('i lock',[-6,1],`int[] fruit = {${h?'9,3,4,2,8':'4,7,5,2,6'}};`,'i >= fruit.length-lock|0',`int take = fruit[i] + f(i+2,${h?'i==0 ? 1 : lock':'lock'});
+int skip = f(i+1,lock);
+ans = Math.max(take, skip);`);
+    case 3:return spec('r c',[-2,h?-3:-2],`int last = ${h?3:2};`,'r == 2 && c == last|1',`// Coral at (1,1) cannot be entered.
+int right = c<last && !(r==1 && c==0) ? f(r,c+1) : 0;
+int down = r<2 && !(r==0 && c==1) ? f(r+1,c) : 0;
+ans = right + down;`);
+    case 4:return h?spec('r c',[-3,-3],'int[][] a = {{4},{2,7},{9,5,1},{6,2,9,3}};','r == 3|a[r][c]',`int below = f(r+1,c);
+int diagonal = f(r+1,c+1);
+ans = a[r][c] + Math.min(below, diagonal);`):
+      spec('r c',[-2,-2],'int[][] a = {{1,3,9},{2,8,1},{2,1,3}};','r == 2 && c == 2|a[r][c]',`int right = c<2 ? f(r,c+1) : Integer.MAX_VALUE;
+int down = r<2 ? f(r+1,c) : Integer.MAX_VALUE;
+ans = a[r][c] + Math.min(right, down);`);
+    case 5:return spec('i room',[-4,5],'int[] kg = {2,3,2,1};\nint[] stars = {6,9,5,3};','i == kg.length || room == 0|0',`int skip = f(i+1,room);
+int take = room >= kg[i]
+    ? stars[i] + f(${h?'i':'i+1'},room-kg[i]) : 0;
+ans = Math.max(skip, take);`);
+    case 6:return h?spec('i left',[-3,6],'int[] size = {1,3,4};','left==0 || i==3 || size[i]>left|left==0 ? 1 : 0',`int use = f(i,left-size[i]);
+int retire = f(i+1,left);
+ans = use + retire;`):spec('left',[6],'int[] sizes = {1,3,4};','left == 0|0',`ans = Integer.MAX_VALUE;
+for (int v : sizes)
+    if (v <= left) ans = Math.min(ans, 1 + f(left-v));`);
+    case 7:case 10:{
+      let [a,b]=m.words;
+      const data=`String a = "${a}", b = "${b}";\nint x = a.length(), y = b.length();`;
+      const def=(base,moves)=>spec('i j',[-a.length,-b.length],data,base,moves);
+      if(m.id===10)return def('i == x && j == y|0',`int del = i<x ? 1 + f(i+1,j) : 999;
+int add = j<y ? 1 + f(i,j+1) : 999;
+int change = 999; // unavailable on this board
+if (i<x && j<y) {
+    int cost = a.charAt(i)==b.charAt(j) ? 0 : 1;
+    change = cost + f(i+1,j+1);
+}
+ans = Math.min(change, Math.min(del, add));`);
+      return h?def('j==y || x-i < y-j|j==y ? 1 : 0',`int skip = f(i+1,j);
+int use = a.charAt(i)==b.charAt(j) ? f(i+1,j+1) : 0;
+ans = skip + use;`):def('i==x || j==y|0',`int top = f(i+1,j);
+int lower = f(i,j+1);
+int pair = a.charAt(i)==b.charAt(j) ? 1+f(i+1,j+1) : 0;
+ans = Math.max(pair, Math.max(top, lower));`)
+    }
+    case 8:return spec('i last',[-6,6],`int[] a = {${h?'1,2,3,4,8,9':'3,1,2,5,4,6'}};\n// last = previous index + 1, or 0 if none`,'i==a.length|0',`int skip = f(i+1,last);
+boolean allowed = last==0 || ${h?'a[i]%a[last-1]==0':'a[i]>a[last-1]'};
+int take = allowed ? 1 + f(i+1,i+1) : 0;
+ans = Math.max(skip, take);`);
+    case 9:return spec('day held sales',[h?-7:-5,1,2],`int[] p = {${h?'1,5,2,7,3,8':'2,6,1,5,3'}};`,'day>=p.length || sales==0|0',`ans = f(day+1,held,sales); // wait
+if (held==1) {
+    int sell = p[day]${h?' - 1':''} + f(day+${h?2:1},0,sales-1);
+    ans = Math.max(ans,sell);
+} else if (day+1 < p.length) {
+    int buy = -p[day] + f(day+1,1,sales);
+    ans = Math.max(ans,buy);
+}`);
+    case 11:return spec('r x y',[h?-3:-2,h?3:2,h?3:2],`int[][] a = {${h?'{2,0,3,1},{0,8,2,4},{6,1,9,0},{2,5,0,8}':'{1,0,2},{1,9,1},{6,0,5}'}};\nint w = a[0].length;`,'r==a.length-1|a[r][x]+(x==y?0:a[r][y])',`int here = a[r][x]+(x==y?0:a[r][y]);
+int best = 0;
+for (int u=Math.max(0,x-1); u<=Math.min(w-1,x+1); u++)
+    for (int v=Math.max(0,y-1); v<=Math.min(w-1,y+1); v++)
+        best = Math.max(best,f(r+1,u,v));
+ans = here + best;`);
+    case 12:return spec('l r',[h?-5:-4,h?5:4],`int[] p = {${h?'0,2,4,7,10,12':'3,2,6,4,2'}};`,'r-l<=1|0',`ans = Integer.MAX_VALUE;
+for (int k=l+1; k<r; k++) {
+    int work = ${h?'p[r]-p[l]':'p[l]*p[k]*p[r]'};
+    ans = Math.min(ans,work+f(l,k)+f(k,r));
+}`);
+    case 13:return h?spec('i',[-5],'String s = "aabcb";','i==s.length()|0',`ans = Integer.MAX_VALUE;
+for (int j=i+1; j<=s.length(); j++) {
+    String part = s.substring(i,j);
+    if (part.equals(new StringBuilder(part).reverse().toString()))
+        ans = Math.min(ans,(j<s.length()?1:0)+f(j));
+}`):spec('i',[-9],'String s = "pineapple";\nString[] words = {"pin","pine","e","apple","app","le"};','i==s.length()|1',`ans = 0;
+for (String word : words)
+    if (s.startsWith(word,i)) {
+        int next = i + word.length();
+        ans += f(next);
+    }`);
+    case 14:return spec('l r',[-4,4],`int[] heights = {${h?'3,4,1,4,4':'2,4,3,2,1'}};`,'l==r|heights[l]',`int low = heights[l];
+for (int i=l+1; i<=r; i++) low = Math.min(low,heights[i]);
+int build = low * (r-l+1);
+int trimLeft = f(l+1,r);
+int trimRight = f(l,r-1);
+ans = Math.max(build,Math.max(trimLeft,trimRight));`)
+  }
+}
+function javaArgs(m,n){
+  const args=n.a.slice();
+  if(m.id===8)args[1]++;
+  if(m.id===14)args.length=2;
+  return args
+}
+function javaSource(m,version){
+  const {vars,limits,data,base,moves}=javaLesson(m);
+  const when=base.slice(0,base.lastIndexOf('|')),value=base.slice(base.lastIndexOf('|')+1);
+  const memo=version===1,tab=version===2;
+  const arr=xs=>xs.map(x=>'['+x+']').join('');
+  const key=arr(vars),type=memo?'Integer':'int',start=javaArgs(m,{a:m.start});
+  const lines=[],marks={};
+  let indent=0;
+  function add(text,k){
+    if(k)marks[k]=lines.length;
+    lines.push('  '.repeat(indent)+text)
+  }
+  add('class Mission {');indent++;
+  data.split('\n').filter(Boolean).forEach(s=>add(s));
+  if(tab||memo)add(`${type}${'[]'.repeat(vars.length)} ${tab?'dp':'memo'} = new ${type}${arr(limits.map(v=>Math.abs(v)+1))};`,'array');
+  add(tab?'int solve() {':`int f(${vars.map(v=>'int '+v).join(', ')}) {`,'entry');indent++;
+  if(memo)add(`if (memo${key} != null) return memo${key};`,'lookup');
+  if(tab){
+    vars.forEach((v,i)=>{
+      const max=Math.abs(limits[i]);
+      const init=limits[i]<0?`${v}=${max}; ${v}>=0; ${v}--`:`${v}=0; ${v}<=${max}; ${v}++`;
+      add(`for (int ${init}) {`,i?'':'loop');indent++
+    });
+    if(m.id===4&&m.hard)add('if (c>r) continue;');
+    if(m.id===14||m.id===12)add('if (l>=r) continue;');
+    if(m.id===8)add('if (last>i) continue;')
+  }
+  add('int ans;');
+  add(`if (${when}) {`,'check');indent++;
+  add('ans = '+value+';','base');indent--;add('} else {');indent++;
+  moves.split('\n').forEach((s,i)=>{
+    if(tab)s=s.replace(/\bf\(([^()]*)\)/g,(_,args)=>'dp'+arr(args.split(',')));
+    add(s,'move'+i)
+  });
+  indent--;add('}');
+  if(tab||memo)add(`${tab?'dp':'memo'}${key} = ans;`,'save');
+  if(tab)vars.forEach(()=>{indent--;add('}')});
+  add(tab?`return dp${arr(start)};`:'return ans;','return');
+  indent--;add('}');
+  add('public static void main(String[] args) {');indent++;
+  add(`System.out.println(new Mission().${tab?'solve()':'f('+start.join(',')+')'});`,'run');
+  indent--;add('}');indent--;add('}');
+  return {lines,marks,vars,limits}
+}
+function javaTrace(m,graph,version,focus,returning=false){
+  const {lines,marks,limits}=javaSource(m,version);
+  const frames=[],saved=new Set();
+  const args=n=>javaArgs(m,n).join(', ');
+  const cell=n=>(version===1?'memo':'dp')+javaArgs(m,n).map(x=>`[${x}]`).join('');
+  const call=n=>version===2?cell(n):`f(${args(n)})`;
+  const expression=n=>{
+    const v=n.edges.map(e=>e.value);
+    if(!v.length)return `${n.value}`;
+    return m.goal==='count'?v.join(' + '):`${m.goal}(${v.join(', ')})`
+  };
+  function push(n,line,note,depth=0,kind=''){
+    frames.push({n,line,note,depth,kind});
+  }
+  function lineFor(e){
+    const patterns=[
+      ['solo =','twin =','shuttle ='],['fuel +'],['take =','skip ='],['right =','down ='],
+      m.hard?['below =','diagonal =']:['right =','down ='],['skip =','? stars'],
+      m.hard?['use =','retire =']:['Math.min'],[],['skip =','take ='],['// wait','int ' + (e.label.startsWith('Sell')?'sell':'buy')],
+      [],['Math.max(best'],['work+'],[m.hard?'Math.min':'ans +='],['build =','trimLeft =','trimRight =']
+    ];
+    let token=patterns[m.id][e.i]||patterns[m.id][0];
+    if(m.id===7)token=m.hard?(e.i?'use =':'skip ='):e.label.startsWith('Match')?'pair =':e.label.includes('upper')?'top =':'lower =';
+    if(m.id===10)token=e.label.startsWith('Delete')?'del =':/^(Insert|Add)/.test(e.label)?'add =':'change = cost';
+    let i=lines.findIndex((l,i)=>i>=marks.move0&&l.includes(token));
+    return i<0?marks.move0:i
+  }
+  function visit(n,depth){
+    // Collapse duplicate subtrees only in long replays. Plain Java still recomputes them.
+    if(version===0&&graph.root.calls>1500&&saved.has(n.k)){
+      push(n,marks.entry,`Java repeats ${n.calls} calls here. Replay skips ahead to the answer ${n.value}.`,depth,'fold');
+      return
+    }
+    if(version===1&&saved.has(n.k)){
+      push(n,marks.lookup,`${cell(n)} already holds ${n.value}. Return it without exploring again.`,depth,'hit');return
+    }
+    push(n,version===2?marks.loop:marks.entry,`Solve ${n.name}.`,depth,'enter');
+    if(!n.edges.length)push(n,marks.base,`Stopping point. The answer here is ${n.value}.`,depth,'base');
+    const edges=n.edges.slice();
+    // Follow Java evaluation order even where the game puts "Keep" first.
+    if(m.id===7||m.id===10)edges.sort((a,b)=>lineFor(a)-lineFor(b));
+    for(const e of edges){
+      const build=m.id===14&&e.i===0;
+      const refs=e.kids.map(x=>call(x)).join(' and ');
+      push(n,lineFor(e),`${e.label} → ${build?'use the rectangle area':(version===2?'read ':'ask ')+refs}.`,depth,'choice');
+      frames[frames.length-1].edge=e;
+      if(version!==2&&!build)for(const child of e.kids)visit(child,depth+1);
+      const numbers=[...(e.cost?[e.cost]:[]),...e.kids.map(k=>k.value)];
+      push(n,lineFor(e),`${e.label} gives ${numbers.join(' + ')}${numbers.length>1?' = '+e.value:''}.`,depth,'answer')
+    }
+    saved.add(n.k);
+    push(n,version?marks.save:marks.return,`${version?'Save '+cell(n):'Return from '+call(n)} → ${expression(n)}${n.edges.length?' = '+n.value:''}.`,depth,'done')
+  }
+  if(version===2){
+    const order=graph.order.filter(n=>!(m.id===14&&n.a[2])).sort((x,y)=>{
+      for(let i=0;i<limits.length;i++)if(x.a[i]!==y.a[i])return (x.a[i]-y.a[i])*Math.sign(limits[i]);
+      return 0
+    });
+    order.forEach(n=>visit(n,0))
+  }else visit(graph.root,0);
+  if(m.id===14&&focus?.a[2])focus=graph.bank.get(focus.a.slice(0,2).join(','));
+  let pos=frames.findIndex(f=>f.n.k===focus?.k&&f.kind===(returning?'done':version===1?'hit':'enter'));
+  if(pos<0)pos=frames.findIndex(f=>f.n.k===focus?.k);
+  return {frames,call,pos:Math.max(0,pos)}
+}
+function javaPanel(g){
+  const host=document.querySelector('main.play');
+  if(!host)return ()=>{};
+  const game=document.getElementById('game');
+  const shell=document.createElement('div');
+  shell.className='studio';game.before(shell);shell.append(game);
+  const side=document.createElement('details');side.className='lab';shell.append(side);
+  side.open=window.matchMedia('(min-width: 1040px)').matches;
+  side.innerHTML=`<summary>Java · follow the moves</summary>
+    <div class="switches"></div>
+    <div class="delta"></div>
+    <div class="watch" aria-live="polite"></div>
+    <div class="transport"></div>
+    <pre tabindex="0" aria-label="Java source, highlighted step"></pre>
+    <div class="labfoot">Board-specific Java · indices start at 0. Simulated trace of relevant calls and cells. <button>Copy Java</button></div>`;
+  const get=q=>side.querySelector(q),pre=get('pre'),watch=get('.watch');
+  const labels=['Recursion','Memoization','Tabulation'];
+  const delta=['Ask the same question about a smaller board. Each call waits for its children.','Same choices. Check memo before doing work and save the answer before returning.','Same choices. Fill smaller states first. Each call becomes a read from dp.'];
+  let model,graph,version,focus,returning,trace,at=0,source,follow=true;
+  function btn(parent,label,fn){
+    const el=document.createElement('button');el.textContent=label;el.onclick=fn;get(parent).append(el);return el
+  }
+  const switches=labels.map((v,i)=>btn('.switches',v,()=>select(i,trace.frames[at].n)));
+  const back=btn('.transport','← Back',()=>{follow=false;show(at-1)});
+  const next=btn('.transport','Step →',()=>{follow=false;show(at+1)});
+  btn('.transport','From start',()=>show(0));
+  const pin=btn('.transport','Follow game',()=>select(auto(),focus,true));
+  let stage=0,lastMove;
+  const auto=()=>stage<=1?0:stage===2?1:2;
+  function center(){
+    const line=pre.querySelector('.running');
+    if(side.open&&line)pre.scrollTop=Math.max(0,line.offsetTop-pre.clientHeight*.42)
+  }
+  side.ontoggle=()=>{shell.classList.toggle('folded',!side.open);center()};
+  function show(index){
+    at=index;
+    const {n,line,note,depth}=trace.frames[at];
+    watch.replaceChildren();
+    const title=document.createElement('strong');
+    title.textContent=`${trace.call(n)} · ${n.name}`;
+    watch.append(title,document.createTextNode(note));
+    const status=document.createElement('small');
+    status.textContent=`Step ${at+1} / ${trace.frames.length} · ${version===2?'table order':`${depth} calls waiting`} · ${follow?'following game':'manual'}`;
+    watch.append(status);
+    pre.querySelector('.running')?.classList.remove('running');
+    pre.children[line].classList.add('running');
+    back.disabled=at===0;next.disabled=at===trace.frames.length-1;
+    pin.disabled=follow;
+    center()
+  }
+  function select(i,n,autoFollow=false){
+    follow=autoFollow;version=i;
+    switches.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+    get('.delta').textContent=delta[i];
+    const sourceInfo=javaSource(model,i);
+    source=sourceInfo.lines.join('\n');
+    pre.replaceChildren();
+    sourceInfo.lines.forEach((line,k)=>{
+      const s=document.createElement('span');
+      s.textContent=line+'\n';
+      if(i&&(/memo|dp\[|for \(int .*; .*; .*[\+\-]{2}\)/.test(line)))s.className='changed';
+      pre.append(s)
+    });
+    trace=javaTrace(model,graph,i,n,returning);
+    if(autoFollow&&lastMove){
+      const idx=trace.frames.findIndex(f=>f.n.k===lastMove.from.k&&f.edge===lastMove.edge);
+      if(idx>=0){
+        trace.pos=idx;
+        trace.frames[idx].note=lastMove.edge.label+' → now '+trace.call(focus)+' ('+focus.name+').';
+      }
+    }
+    show(trace.pos)
+  }
+  get('.labfoot button').onclick=async e=>{
+    const b=e.currentTarget;
+    try{await navigator.clipboard.writeText(source);b.textContent='Copied!'}
+    catch{window.getSelection().selectAllChildren(pre);b.textContent='Select & copy'}
+    setTimeout(()=>b.textContent='Copy Java',1600)
+  };
+  return (m,solved,step,n,answer=false,move=null)=>{
+    lastMove=move;
+    const reset=m!==model||step!==stage;
+    model=m;graph=solved;stage=step;focus=n||solved.root;returning=answer;
+    if(follow||reset)select(auto(),focus,true)
+  }
+}
