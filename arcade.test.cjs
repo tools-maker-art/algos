@@ -40,6 +40,14 @@ for(const [,index,file] of pages){
  controls[0].click();assert.equal(watch.children[1],firstFrame);
  controls[3].click();assert.match(visibleCode(),/int f\(/);
 
+ const formats=lab.querySelector('.formats').children;
+ controls[1].click();
+ const step=watch.children[2].textContent;
+ formats[1].click();assert.match(visibleCode(),/def f/);
+ formats[2].click();assert.match(visibleCode(),/Solve/);
+ assert.equal(watch.children[2].textContent,step);
+ formats[0].click();controls[3].click();
+ const boardSource=vm.runInContext('boardSource',ctx);
  const trace=vm.runInContext('javaTrace',ctx),source=vm.runInContext('javaSource',ctx);
  function checkJava(){
    const {graph,model}=snap();
@@ -47,6 +55,10 @@ for(const [,index,file] of pages){
      const {lines}=source(model,v);
      const {frames}=trace(model,graph,v,graph.root);
      assert(frames.every(f=>lines[f.line]&& !f.note.includes('undefined')));
+     for(const language of ['Python','Pseudocode']){
+       const {lines,lineMap}=boardSource(model,v,language);
+       assert(frames.every(f=>lines[lineMap[f.line]]));
+     }
      assert.equal(frames.at(-1).n.value,graph.root.value);
      assert(frames.length<10000);
      if(graph.root.calls>1500&&v===0)assert(frames.some(f=>f.kind==='fold'));
@@ -102,8 +114,8 @@ for(const [,index,file] of pages){
    }
    assert.notEqual(prev,options())
  }
- assert(loops<90);run(true);choose(find(/Unlock Java|Final distress/));
- if(g.i===0){choose(find(/latest two/));while(find(/Add and shift/))choose(find(/Add and shift/));choose(find(/Fast forward/));choose(find(/Unlock Java/))}
+ assert(loops<90);run(true);choose(find(/Unlock code|Final distress/));
+ if(g.i===0){choose(find(/latest two/));while(find(/Add and shift/))choose(find(/Add and shift/));choose(find(/Fast forward/));choose(find(/Unlock code/))}
  assert.equal(snap().stage,5);
  for(let i=0;i<5;i++)get('walk').children[0].click();
  assert.equal(events.filter(e=>e[1]==='level_complete').length,1);

@@ -136,8 +136,8 @@ nav{gap:12px;font-size:12px;min-height:60px}.brand{font-size:15px}.book span{dis
 .lab summary{padding:4px;font-size:16px;color:var(--a)}
 .lab button{border:1px solid #3a5274;background:#182c47;color:#cce3ff;border-radius:8px;font-size:13px;min-height:38px;padding:6px 8px}
 .lab button[aria-pressed=true],.lab .transport button:nth-child(2){background:var(--a);color:#051829}
-.switches,.transport{display:flex;gap:5px;margin:9px 0;flex-wrap:wrap}
-.switches button,.transport button{flex:auto}
+.formats,.switches,.transport{display:flex;gap:5px;margin:9px 0;flex-wrap:wrap}
+.formats button,.switches button,.transport button{flex:auto}
 .delta,.labfoot,.watch small{font-size:13px;color:var(--sub)}
 .watch{border-left:3px solid #ffc577;background:#172840;padding:10px 12px;font-size:14px;overflow-wrap:anywhere;margin-top:10px}
 .watch strong,.watch small{display:block}
@@ -160,3 +160,8 @@ nav{gap:12px;font-size:12px;min-height:60px}.brand{font-size:15px}.book span{dis
  .lab:not([open]){padding:5px 10px}
  .lab pre{font-size:12px}
 }
+
+.nova-link{display:inline-block;margin:6px 0;padding:9px 14px;background:#102440;border:1px solid #43738b;border-radius:14px;color:#80f5df;font:600 15px system-ui;cursor:pointer}
+.nova-link:hover,.nova-link:focus-visible{border-color:#80f5df}
+.nova-guide{background:#101f38;border:1px solid #345373;padding:clamp(16px,3vw,28px);border-radius:20px;scroll-margin-top:90px}
+.nova-guide p{max-width:74ch;line-height:1.55}

@@ -188,7 +188,8 @@ function javaSource(m,version){
       add(`for (int ${init}) {`,i?'':'loop');indent++
     });
     if(m.id===4&&m.hard)add('if (c>r) continue;');
-    if(m.id===14||m.id===12)add('if (l>=r) continue;');
+    if(m.id===14)add('if (l>r) continue;');
+    if(m.id===12)add('if (l>=r) continue;');
     if(m.id===8)add('if (last>i) continue;')
   }
   add('int ans;');
@@ -238,7 +239,7 @@ function javaTrace(m,graph,version,focus,returning=false){
   function visit(n,depth){
     // Collapse duplicate subtrees only in long replays. Plain Java still recomputes them.
     if(version===0&&graph.root.calls>1500&&saved.has(n.k)){
-      push(n,marks.entry,`Java repeats ${n.calls} calls here. Replay skips ahead to the answer ${n.value}.`,depth,'fold');
+      push(n,marks.entry,`Recursion repeats ${n.calls} calls here. Replay skips ahead to the answer ${n.value}.`,depth,'fold');
       return
     }
     if(version===1&&saved.has(n.k)){
@@ -273,7 +274,207 @@ function javaTrace(m,graph,version,focus,returning=false){
   if(pos<0)pos=frames.findIndex(f=>f.n.k===focus?.k);
   return {frames,call,pos:Math.max(0,pos)}
 }
-function javaPanel(g){
+function boardRule(m){
+  const h=m.hard;
+  // Each decision is explicitly paired with the matching Java move offset.
+  // The last field describes the same work in everyday language.
+  const rule=(input,condition,result,steps,offsets,plain,stop)=>({input,condition,result,steps,offsets,plain,stop});
+  switch(m.id){
+    case 0:return rule('','n == 0','1',`solo = f(n-1)
+twin = f(n-2) if n >= 2 else 0
+${h?'shuttle = f(n-3) if n >= 3 else 0\n':''}ans = solo + twin${h?' + shuttle':''}`,h?[0,1,2,3]:[0,1,2],`solo ← ways after taking 1
+twin ← ways after taking 2 if they fit, otherwise 0
+${h?'shuttle ← ways after taking 3 if they fit, otherwise 0\n':''}answer ← add the route counts`,'no one remains → 1 finished rescue');
+    case 1:return rule(`height = [${h?'2,8,7,3,9,4':'1,8,3,9,4'}]`,'i == len(height)-1','0',`ans = float("inf")
+for j in range(i+1, min(i+${h?4:3}, len(height))):
+    fuel = abs(height[i]-height[j])
+    ans = min(ans, fuel + f(j))`,[0,1,2,3],`Start with no affordable route
+Try each of the next ${h?3:2} rocks j
+    fuel ← difference in height
+    Keep the lowest fuel + cost from j`,'at the last rock → 0 more fuel');
+    case 2:return rule(`fruit = [${h?'9,3,4,2,8':'4,7,5,2,6'}]`,'i >= len(fruit)-lock','0',`take = fruit[i] + f(i+2, ${h?'1 if i == 0 else lock':'lock'})
+skip = f(i+1, lock)
+ans = max(take, skip)`,[0,1,2],`Take this fruit and skip its neighbor${h?'. Picking tree 0 locks the last tree.':''}
+Or leave it and try the next tree
+Keep the larger harvest`,'no available trees → 0 fruit');
+    case 3:return rule(`last = ${h?3:2}`,'r == 2 and c == last','1',`right = f(r,c+1) if c < last and (r,c+1) != (1,1) else 0
+down = f(r+1,c) if r < 2 and (r+1,c) != (1,1) else 0
+ans = right + down`,[1,2,3],`Count paths to the right unless blocked by coral or the edge
+Count paths down unless blocked
+Add both counts`,'at the flag → 1 complete path');
+    case 4:return rule('a = '+(h?'[[4],[2,7],[9,5,1],[6,2,9,3]]':'[[1,3,9],[2,8,1],[2,1,3]]'),h?'r == 3':'r == 2 and c == 2','a[r][c]',h?`below = f(r+1,c)
+diagonal = f(r+1,c+1)
+ans = a[r][c] + min(below, diagonal)`:`right = f(r,c+1) if c < 2 else float("inf")
+down = f(r+1,c) if r < 2 else float("inf")
+ans = a[r][c] + min(right, down)`,[0,1,2],`Check the remaining cost ${h?'below':'to the right if allowed'}
+Check the cost ${h?'diagonally below':'below if allowed'}
+Pay this tile plus the cheaper available route`,'at the finish → pay this tile once');
+    case 5:return rule('kg = [2,3,2,1]\nstars = [6,9,5,3]','i == len(kg) or room == 0','0',`skip = f(i+1,room)
+take = stars[i] + f(${h?'i':'i+1'},room-kg[i]) if room >= kg[i] else 0
+ans = max(skip, take)`,[0,2,3],`Skip this crate and check the next
+If it fits, collect its stars and ${h?'reuse this type':'move on'} with less room
+Keep the larger total`,'out of crates or room → 0 more stars');
+    case 6:return h?rule('size = [1,3,4]','left == 0 or i == 3 or size[i] > left','1 if left == 0 else 0',`use = f(i,left-size[i])
+retire = f(i+1,left)
+ans = use + retire`,[0,1,2],`Use one crystal and keep its size available
+Or leave that size behind forever
+Add both counts`,'exactly full → 1; no size fits → 0'):rule('sizes = [1,3,4]','left == 0','0',`ans = float("inf")
+for v in sizes:
+    if v <= left:
+        ans = min(ans, 1 + f(left-v))`,[0,1,2,2],`Start without a solution
+Try each size
+    Ignore sizes that exceed the gap
+        Keep the smallest count including this crystal`,'no charge missing → 0 crystals');
+    case 7:case 10:{
+      const input=`a, b = ${JSON.stringify(m.words)}\nx, y = len(a), len(b)`;
+      if(m.id===10)return rule(input,'i == x and j == y','0',`delete = 1 + f(i+1,j) if i < x else float("inf")
+insert = 1 + f(i,j+1) if j < y else float("inf")
+change = float("inf")
+if i < x and j < y:
+    cost = 0 if a[i] == b[j] else 1
+    change = cost + f(i+1,j+1)
+ans = min(change, delete, insert)`,[0,1,2,3,4,5,7],`Delete one source letter and advance i
+Insert one target letter and advance j
+Keep or replace needs both letters
+If both letters are available
+    Matching costs 0; replacing costs 1
+    Advance both positions and add that cost
+Choose the cheapest legal repair`,'both messages finished → 0 more edits');
+      return h?rule(input,'j == y or x-i < y-j','1 if j == y else 0',`skip = f(i+1,j)
+use = f(i+1,j+1) if a[i] == b[j] else 0
+ans = skip + use`,[0,1,2],`Skip one upper letter
+Or match both letters if equal
+Add the two counts`,'target matched → 1; too few letters → 0'):rule(input,'i == x or j == y','0',`top = f(i+1,j)
+lower = f(i,j+1)
+pair = 1 + f(i+1,j+1) if a[i] == b[j] else 0
+ans = max(pair, top, lower)`,[0,1,2,3],`Try skipping one upper letter
+Try skipping one lower letter
+If equal, count a match and advance both
+Keep the longest shared signal`,'either message ends → 0 more matches')
+    }
+    case 8:return rule(`a = [${h?'1,2,3,4,8,9':'3,1,2,5,4,6'}]\n# last is the previous index + 1, or 0`,'i == len(a)','0',`skip = f(i+1,last)
+allowed = last == 0 or ${h?'a[i] % a[last-1] == 0':'a[i] > a[last-1]'}
+take = 1 + f(i+1,i+1) if allowed else 0
+ans = max(skip, take)`,[0,1,2,3],`Pass this balloon
+Check if it is the first or ${h?'a multiple of':'higher than'} the previous catch
+If allowed, count it and remember its position
+Keep the longer chain`,'past the last balloon → 0 catches');
+    case 9:return rule(`p = [${h?'1,5,2,7,3,8':'2,6,1,5,3'}]`,'day >= len(p) or sales == 0','0',`ans = f(day+1,held,sales)
+if held:
+    sell = p[day]${h?' - 1':''} + f(day+${h?2:1},0,sales-1)
+    ans = max(ans,sell)
+elif day+1 < len(p):
+    buy = -p[day] + f(day+1,1,sales)
+    ans = max(ans,buy)`,[0,1,2,3,4,5,6],`Try waiting until tomorrow
+If holding a cell
+    Sell${h?', pay the fee and skip tomorrow':''}; use one sale
+    Compare selling with waiting
+Otherwise, if there is time left
+    Pay today’s price and carry a cell into tomorrow
+    Compare buying with waiting`,'market closed or no sales left → 0 additional credits');
+    case 11:{
+      const here='a[r][x] + (0 if x == y else a[r][y])';
+      return rule(`a = ${h?'[[2,0,3,1],[0,8,2,4],[6,1,9,0],[2,5,0,8]]':'[[1,0,2],[1,9,1],[6,0,5]]'}\nw = len(a[0])`,'r == len(a)-1',here,`here = ${here}
+best = 0
+for u in range(max(0,x-1),min(w,x+2)):
+    for v in range(max(0,y-1),min(w,y+2)):
+        best = max(best, f(r+1,u,v))
+ans = here + best`,[0,1,2,3,4,5],`Collect both tiles, counting a shared tile only once
+Start with no future minerals
+Try each landing for rover A
+    Try each landing for rover B
+        Keep the best joint continuation
+Add this row’s collection`,'last row → collect both tiles without duplicates')
+    }
+    case 12:return rule(`p = [${h?'0,2,4,7,10,12':'3,2,6,4,2'}]`,'r-l <= 1','0',`ans = float("inf")
+for k in range(l+1,r):
+    work = ${h?'p[r]-p[l]':'p[l]*p[k]*p[r]'}
+    ans = min(ans, work+f(l,k)+f(k,r))`,[0,1,2,3],`Start without a chosen split
+Try each split k inside the interval
+    Pay ${h?'the current stick length':'the product of the three dimensions'}
+    Add the left and right costs and keep the minimum`,'no internal split → 0 work');
+    case 13:return h?rule('s = "aabcb"','i == len(s)','0',`ans = float("inf")
+for j in range(i+1,len(s)+1):
+    part = s[i:j]
+    if part == part[::-1]:
+        ans = min(ans, (j < len(s)) + f(j))`,[0,1,2,3,4],`Start without a solution
+Try each ending position j
+    Read the piece from i up to j
+    If the piece reads the same backwards
+        Count a cut unless last and minimize total cuts`,'message finished → 0 cuts'):rule('s = "pineapple"\nwords = ["pin","pine","e","apple","app","le"]','i == len(s)','1',`ans = 0
+for word in words:
+    if s.startswith(word,i):
+        end = i + len(word)
+        ans += f(end)`,[0,1,2,3,4],`Start with zero readings
+Try each dictionary word
+    If the word matches at i
+        Move past that word
+        Add the readings of what remains`,'message finished → 1 reading');
+    case 14:return rule(`heights = [${h?'3,4,1,4,4':'2,4,3,2,1'}]`,'l == r','heights[l]',`low = min(heights[l:r+1])
+build = low * (r-l+1)
+left = f(l+1,r)
+right = f(l,r-1)
+ans = max(build, left, right)`,[1,2,3,4,5],`Find the shortest column
+Compute the area using the full width
+Try removing the left edge
+Try removing the right edge
+Choose the biggest rectangle`,'one column → its height')
+  }
+}
+function boardSource(m,version,language){
+  const info=javaSource(m,version);
+  if(language==='Java')return {...info,lineMap:info.lines.map((_,i)=>i)};
+  const {vars,limits,marks}=info,rule=boardRule(m);
+  const plain=language==='Pseudocode',memo=version===1,tab=version===2;
+  const key=vars.join(', '),start=javaArgs(m,{a:m.start}).join(', ');
+  const lines=[],lineMap={};
+  let indent=0;
+  function add(text,mark){
+    if(mark)lineMap[marks[mark]]=lines.length;
+    lines.push('    '.repeat(indent)+text)
+  }
+  if(rule.input)rule.input.split('\n').forEach(t=>add(t));
+  if(memo)add(plain?'Start with an empty memory':'memo = {}');
+  add(plain?(tab?'Build the table from smaller answers':`Solve (${key})`):tab?'def solve():':`def f(${key}):`,'entry');
+  indent++;
+  if(memo){
+    add(plain?`If (${key}) is saved, return its answer`:`if (${key}) in memo:`,'lookup');
+    if(!plain)add(`    return memo[${key}]`)
+  }
+  if(tab){
+    add(plain?'Start with an empty table':'dp = {}');
+    vars.forEach((v,i)=>{
+      const max=Math.abs(limits[i]),down=limits[i]<0;
+      add(plain?`For ${v} from ${down?max:0} to ${down?0:max}`:`for ${v} in range(${down?max+', -1, -1':max+1}):`,i?'':'loop');
+      indent++
+    });
+    const skip=m.id===4&&m.hard?'c > r':m.id===14?'l > r':m.id===12?'l >= r':m.id===8?'last > i':'';
+    if(skip)add(plain?'Skip if '+skip:`if ${skip}: continue`)
+  }
+  if(!plain)add(`if ${rule.condition}:`);
+  if(!plain)indent++;
+  add(plain?'Stopping case: '+rule.stop:'ans = '+rule.result,'base');
+  if(!plain)indent--;
+  add(plain?(tab?'Otherwise, read smaller answers from the table':'Otherwise, solve each smaller question'):'else:');
+  indent++;
+  const steps=plain?rule.plain:tab?rule.steps.replace(/\bf\(([^()]*)\)/g,'dp[$1]'):rule.steps;
+  steps.split('\n').forEach((s,i)=>add(s,'move'+rule.offsets[i]));
+  indent--;
+  if(tab||memo)add(plain?`Save the answer for (${key})`:`${tab?'dp':'memo'}[${key}] = ans`,'save');
+  indent=1;
+  add(plain?(tab?`Return the answer for (${start})`:'Return this answer'):tab?`return dp[${start}]`:'return ans','return');
+  indent=0;
+  add(plain?`Show the result for (${start})`:tab?'print(solve())':`print(f(${start}))`);
+  return {lines,lineMap}
+}
+
+const formats=['Java','Python','Pseudocode'];
+let language='Java';
+try{
+  const saved=localStorage.getItem('dp-format');
+  if(formats.includes(saved))language=saved
+}catch{}
+function javaPanel(g,onLanguage){
   const host=document.querySelector('main.play');
   if(!host)return ()=>{};
   const game=document.getElementById('game');
@@ -281,13 +482,14 @@ function javaPanel(g){
   shell.className='studio';game.before(shell);shell.append(game);
   const side=document.createElement('details');side.className='lab';shell.append(side);
   side.open=window.matchMedia('(min-width: 1040px)').matches;
-  side.innerHTML=`<summary>Java · follow the moves</summary>
+  side.innerHTML=`<summary>Code · follow the moves</summary>
+    <div class="formats"></div>
     <div class="switches"></div>
     <div class="delta"></div>
     <div class="watch" aria-live="polite"></div>
     <div class="transport"></div>
-    <pre tabindex="0" aria-label="Java source, highlighted step"></pre>
-    <div class="labfoot">Board-specific Java · indices start at 0. Simulated trace of relevant calls and cells. <button>Copy Java</button></div>`;
+    <pre tabindex="0" aria-label="Code, highlighted step"></pre>
+    <div class="labfoot">Current board · indices start at 0. Simulated trace of relevant calls and cells. <button>Copy Java</button></div>`;
   const get=q=>side.querySelector(q),pre=get('pre'),watch=get('.watch');
   const labels=['Recursion','Memoization','Tabulation'];
   const delta=['Ask the same question about a smaller board. Each call waits for its children.','Same choices. Check memo before doing work and save the answer before returning.','Same choices. Fill smaller states first. Each call becomes a read from dp.'];
@@ -295,6 +497,14 @@ function javaPanel(g){
   function btn(parent,label,fn){
     const el=document.createElement('button');el.textContent=label;el.onclick=fn;get(parent).append(el);return el
   }
+  let lineMap;
+  const choices=formats.map(name=>btn('.formats',name,()=>{
+    language=name;
+    try{localStorage.setItem('dp-format',language)}catch{}
+    renderCode();
+    show(at);
+    onLanguage()
+  }));
   const switches=labels.map((v,i)=>btn('.switches',v,()=>select(i,trace.frames[at].n)));
   const back=btn('.transport','← Back',()=>{follow=false;show(at-1)});
   const next=btn('.transport','Step →',()=>{follow=false;show(at+1)});
@@ -312,13 +522,14 @@ function javaPanel(g){
     const {n,line,note,depth}=trace.frames[at];
     watch.replaceChildren();
     const title=document.createElement('strong');
-    title.textContent=`${trace.call(n)} · ${n.name}`;
-    watch.append(title,document.createTextNode(note));
+    const format=t=>language==='Java'?t:t.replaceAll('][',', ');
+    title.textContent=`${format(trace.call(n))} · ${n.name}`;
+    watch.append(title,document.createTextNode(format(note)));
     const status=document.createElement('small');
     status.textContent=`Step ${at+1} / ${trace.frames.length} · ${version===2?'table order':`${depth} calls waiting`} · ${follow?'following game':'manual'}`;
     watch.append(status);
     pre.querySelector('.running')?.classList.remove('running');
-    pre.children[line].classList.add('running');
+    pre.children[lineMap[line]].classList.add('running');
     back.disabled=at===0;next.disabled=at===trace.frames.length-1;
     pin.disabled=follow;
     center()
@@ -327,7 +538,14 @@ function javaPanel(g){
     follow=autoFollow;version=i;
     switches.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
     get('.delta').textContent=delta[i];
-    const sourceInfo=javaSource(model,i);
+    renderCode();
+    updateTrace(i,n,autoFollow)
+  }
+  function renderCode(){
+    choices.forEach(b=>b.setAttribute('aria-pressed',b.textContent===language));
+    get('.labfoot button').textContent='Copy '+language;
+    const i=version,sourceInfo=boardSource(model,i,language);
+    lineMap=sourceInfo.lineMap;
     source=sourceInfo.lines.join('\n');
     pre.replaceChildren();
     sourceInfo.lines.forEach((line,k)=>{
@@ -336,6 +554,8 @@ function javaPanel(g){
       if(i&&(/memo|dp\[|for \(int .*; .*; .*[\+\-]{2}\)/.test(line)))s.className='changed';
       pre.append(s)
     });
+  }
+  function updateTrace(i,n,autoFollow){
     trace=javaTrace(model,graph,i,n,returning);
     if(autoFollow&&lastMove){
       const idx=trace.frames.findIndex(f=>f.n.k===lastMove.from.k&&f.edge===lastMove.edge);
@@ -350,7 +570,7 @@ function javaPanel(g){
     const b=e.currentTarget;
     try{await navigator.clipboard.writeText(source);b.textContent='Copied!'}
     catch{window.getSelection().selectAllChildren(pre);b.textContent='Select & copy'}
-    setTimeout(()=>b.textContent='Copy Java',1600)
+    setTimeout(()=>b.textContent='Copy '+language,1600)
   };
   return (m,solved,step,n,answer=false,move=null)=>{
     lastMove=move;
