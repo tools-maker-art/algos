@@ -78,11 +78,11 @@ function arcade(){
     let b=document.createElement('button');b.type='button';b.className=cls;b.textContent=label;
     b.onclick=()=>{tone();fn()};panel.append(b);return b
   }
-  const followJava=javaPanel(g);
+  const followJava=javaPanel(g,java);
   let lastMove;
   function draw(heading,body,speech){
     clearTimeout(timer);
-    $('steps').innerHTML=['Play','Rewind','Memory','Build','Boss','Java'].map((s,i)=>tag((i<stage?'✓ ':'')+s,i===stage?'now':i<stage?'past':'')).join('');
+    $('steps').innerHTML=['Play','Rewind','Memory','Build','Boss','Code'].map((s,i)=>tag((i<stage?'✓ ':'')+s,i===stage?'now':i<stage?'past':'')).join('');
     $board.innerHTML=`<div class="caption">${heading}</div>${body}`;
     $('talk').textContent=speech;panel.replaceChildren();$('reply').textContent='';
     $('skip').hidden=stage!==0;
@@ -302,9 +302,9 @@ function arcade(){
     let message=count()?score===0?'That route got stuck. Try an earlier turn.':!fresh?'You already found that one. Try a different choice.':`New ${briefing().unit.replace(/s$/,'')}! ${graph.root.value-found.size} left to find.`:good?'You reached the optimal score.':`You finished with ${score} ${briefing().unit}. ${briefing().win} to win. Try another move.`;
     if(id===10)message=good?'Repair complete.':"The message matches, but you used "+score+" battery units. Try to finish in "+graph.root.value+" edits.";
     const result=id===10?model.words[0]+' → '+model.words[1]+' · '+score+' spent':count()?found.size+' / '+graph.root.value+' '+briefing().unit:score+' '+briefing().unit;
-    draw(done?'Mission clear':'Round result',`<div class="piece">${done?'🏆':g.icon}</div><h2>${result}</h2><div class="trail">${trail()}</div>`,done?(stage===4?'You solved a changed problem. Now match the original mission to Java.':'Could you predict the answer without playing every route? Follow your first move inside the computer.'):message);
+    draw(done?'Mission clear':'Round result',`<div class="piece">${done?'🏆':g.icon}</div><h2>${result}</h2><div class="trail">${trail()}</div>`,done?(stage===4?'You solved a changed problem. Now match the original mission to code.':'Could you predict the answer without playing every route? Follow your first move inside the computer.'):message);
     if(!done)button('Try another run',resetRound);
-    else if(stage===4)button(id===0?'Final distress call →':'Unlock Java →',id===0?distress:complete);
+    else if(stage===4)button(id===0?'Final distress call →':'Unlock code →',id===0?distress:complete);
     else {
       if(id===10&&drill<drills.length-1){
         const next=drills[drill+1];
@@ -413,7 +413,7 @@ function arcade(){
         const done=i===100;
         draw('Two-slot computer · '+i+' / 100', '<div class="fork"><div>'+ (i-1)+' waiting<b>'+a.toLocaleString()+'</b></div><div>'+i+' waiting<b>'+b.toLocaleString()+'</b></div></div>',
           done?'99 additions, two retained counts. This result exceeds Java long. Use BigInteger to keep the exact count.':'Add the two counts. Move the newer count left and put the sum on the right.');
-        if(done){award('hundred');button('Unlock Java →',complete);return}
+        if(done){award('hundred');button('Unlock code →',complete);return}
         function advance(){[a,b]=[b,a+b];i++;tick()}
         if(i<=3)button('Add and shift →',advance);
         else {button('Fast forward',()=>{while(i<100){[a,b]=[b,a+b];i++}tick()});timer=setTimeout(advance,65)}
@@ -427,21 +427,30 @@ function arcade(){
     report('level_complete',{completion:'boss'});
     if(first&&Array.from({length:15},(_,i)=>storage.read(i)).every(Boolean))report('game_complete',{level_count:15});
     draw('Mission complete',`<div class="piece">🏆</div><h2>${g.name} · ${xp} XP</h2>`,g.transfer);
-    button('Walk through Java',()=>{$('java').open=true;$('java').scrollIntoView({block:'start'})});
+    button('Walk through code',()=>{$('java').open=true;$('java').scrollIntoView({block:'start'})});
     button(id===14?'Back to games':'Next game →',()=>location.href=document.querySelector('.end a:last-child').href,'muted')
   }
   function java(){
+    $('code').replaceChildren();
+    $('walk').replaceChildren();
     const [complexity,code]=javaExamples[id];
     const label=document.querySelector('#java summary');
-    if(label)label.textContent='Final Java solution · original board';
+    if(label)label.textContent='Final '+language+' solution · original board';
     $('complexity').textContent='Original board · '+complexity;
-    const sections=code.split('|').map(s=>s.trimEnd().split('\n'));
+    let sections=code.split('|').map(s=>s.trimEnd().split('\n'));
+    if(language!=='Java'){
+      const m=mission(id),{marks}=javaSource(m,2);
+      const {lines,lineMap}=boardSource(m,2,language);
+      const a=lineMap[marks.base]-(language==='Python'?1:0),b=a+(language==='Python'?3:2),c=lineMap[marks.save];
+      sections=[lines.slice(0,a),lines.slice(a,b),lines.slice(b,c),lines.slice(c)];
+      $('complexity').textContent='Original board · Tabulation · one table entry per computed state'
+    }
     const lines=sections.flat();let i=0;
     const chunks=lines.map(v=>{const line=document.createElement('span');line.textContent=v+'\n';$('code').append(line);return line});
     const b=document.createElement('button');b.textContent='Step through the logic →';$('walk').append(b);
     const info=document.createElement('p');$('walk').append(info);
     b.onclick=()=>{
-      const explanations=['State: '+g.state,g.base,g.rule,g.space];
+      const explanations=['State: '+g.state,g.base,g.rule,language==='Java'?g.space:'Save each answer and read the starting state from the table.'];
       let start=sections.slice(0,i).flat().length,end=start+sections[i].length;
       chunks.forEach((x,j)=>x.classList.toggle('lit',j>=start&&j<end));
       info.textContent=explanations[i];i=(i+1)%4
@@ -556,8 +565,8 @@ function arcade(){
         board:current?model.layout(...current.a).values.join(' '):text('#board .focus'),
         choices:current?current.edges.map(e=>e.label):[],
         state:g.state, rule:g.rule, base:g.base, tip,
-        java:text('.lab .running'), trace:text('.lab .watch'),
-        approach:text('.lab [aria-pressed="true"]')
+        language, java:text('.lab .running'), trace:text('.lab .watch'),
+        approach:text('.lab .switches [aria-pressed="true"]')
       }
     })).catch(()=>console.warn('NOVA unavailable. The game can still be played.'))
   }
