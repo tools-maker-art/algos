@@ -78,12 +78,16 @@ function arcade(){
     let b=document.createElement('button');b.type='button';b.className=cls;b.textContent=label;
     b.onclick=()=>{tone();fn()};panel.append(b);return b
   }
+  const followJava=javaPanel(g);
+  let lastMove;
   function draw(heading,body,speech){
     clearTimeout(timer);
     $('steps').innerHTML=['Play','Rewind','Memory','Build','Boss','Java'].map((s,i)=>tag((i<stage?'✓ ':'')+s,i===stage?'now':i<stage?'past':'')).join('');
     $board.innerHTML=`<div class="caption">${heading}</div>${body}`;
     $('talk').textContent=speech;panel.replaceChildren();$('reply').textContent='';
     $('skip').hidden=stage!==0;
+    if(mode==='play')followJava(model,graph,stage,active(),false,lastMove);
+    else if(mode==='end'||mode==='done')followJava(model,graph,stage,graph.root,true);
   }
   function hint(msg){$('reply').textContent=msg}
   function question(correct,other,explain,yes){
@@ -218,10 +222,11 @@ function arcade(){
     resetRound()
   }
   const active=()=>stack[stack.length-1];
-  function resetRound(){stack=[graph.root];history=[];score=0;play()}
+  function resetRound(){lastMove=null;stack=[graph.root];history=[];score=0;play()}
   const count=()=>model.goal==='count';
   const routeKey=p=>p.map(e=>e.i).join('.');
   function apply(e){
+    lastMove={from:active(),edge:e};
     stack.pop();score+=e.cost;stack.push(...e.kids.slice().reverse());
     while(stack.length&&!active().edges.length){score+=active().value;stack.pop()}
   }
@@ -274,7 +279,7 @@ function arcade(){
     draw(prefix+win+' · '+status,visual(n)+'<div class="trail">'+trail()+'</div>'+previews(n),prompt(n));
     n.edges.forEach(e=>button(actionLabel(e),()=>move(e),'action'));
     if(history.length)button('Undo',()=>{
-      const past=history.slice(0,-1);stack=[graph.root];score=0;history=past;past.forEach(apply);play()
+      const past=history.slice(0,-1);lastMove=null;stack=[graph.root];score=0;history=past;past.forEach(apply);play()
     },'muted');
     button('Hint',()=>{
       if(count()){
@@ -328,6 +333,7 @@ function arcade(){
   }
   function descend(){
     const {n,e}=chain[step];
+    followJava(model,graph,stage,n);
     if(!e){
       let note=g.base;
       if(id===14&&n.a[2])note='You built this rectangle. Its area is width times the shortest height. The array is complete.';
@@ -346,6 +352,7 @@ function arcade(){
   function ascend(){
     if(step<0){repeat();return}
     const n=chain[step].n;
+    followJava(model,graph,stage,n,true);
     draw('Send the answer back ↑',`<h2>${n.name}</h2>`+branches(n),`The smaller missions answered. ${g.rule} ${math(n)}. What goes back?`);
     question(n.value,[n.value+1,Math.max(0,n.value-1),n.value+2],math(n)+' gives '+n.value+'. Each card includes the immediate cost or reward.',()=>{
       award('return'+step);step--;ascend()
@@ -354,6 +361,7 @@ function arcade(){
   function repeat(){
     mode='lesson';stage=2;
     let hit=graph.hits.slice().sort((a,b)=>b.calls-a.calls)[0];
+    followJava(model,graph,stage,hit);
     let first=hit.first.join(' → '),second=hit.path.join(' → ');
     draw('Two paths, one question',`<div class="fork"><div>Timeline A<small>${first}</small></div><div>Timeline B<small>${second}</small></div></div><h2>↘ ${hit.name} ↙</h2>`,
       `You just used recursion. A mission asks smaller missions for answers, then combines them. Both timelines need the same answer for ${hit.name}. What should we keep as its memory key?`);
@@ -375,6 +383,7 @@ function arcade(){
     const rows=graph.order.filter(n=>n.edges.length);
     let turns=[...new Set([0,Math.floor(rows.length/2),rows.length-1])].map(i=>rows[i]);
     const n=turns[index],before=graph.order.slice(0,graph.order.indexOf(n));
+    followJava(model,graph,stage,n);
     draw('Build from solved states',`<div class="trail">${before.slice(-5).map(r=>tag(r.name+' = '+r.value)).join('')}</div><h2>${n.name}</h2>`+branches(n),
       `We start at the stopping points. The computer fills intermediate entries only after their children are ready. Fill this entry. ${math(n)}.`);
     question(n.value,[n.value+1,n.value+2],'Use the totals in the cards. '+math(n)+' gives '+n.value+'.',()=>{
@@ -387,6 +396,7 @@ function arcade(){
     let options=[
       ['Last two counts','Last count alone'],['Next K costs','Just the nearest rock'],['Next two totals','Largest tree alone'],['One row','One column number'],['One cost row','The last tile price'],['Sweep capacity downward','Sweep upward and reuse a crate'],['Fill amounts upward','Ignore smaller amounts'],['Two rows of lengths','Only the last letter'],['Smallest tail per length','Only the largest altitude'],['Separate holding and empty states','Only the current price'],['Two rows of costs','Only the number of edits so far'],['Two layers of column pairs','Only one rover’s column'],['Keep all needed split costs','Just the latest interval'],['Up to K suffix counts','Only the first letter'],['Stack of unresolved heights','Only the tallest bar']
     ][id];
+    followJava(model,graph,stage,graph.root,true);
     draw('Memory pressure',`<div class="piece">🛰️</div><h2>${graph.bank.size} entries</h2>`,
       'Filling answers in dependency order is tabulation. Now the station is short on memory. Which strategy keeps the information we need?');
     question(options[0],[options[1]],g.space,()=>{
@@ -422,6 +432,8 @@ function arcade(){
   }
   function java(){
     const [complexity,code]=javaExamples[id];
+    const label=document.querySelector('#java summary');
+    if(label)label.textContent='Final Java solution · original board';
     $('complexity').textContent='Original board · '+complexity;
     const sections=code.split('|').map(s=>s.trimEnd().split('\n'));
     const lines=sections.flat();let i=0;
